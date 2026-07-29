@@ -1,0 +1,46 @@
+# DT APP files (tokens and build cache — never commit)
+.dt-app/*
+!/.dt-app/deployment.json
+
+# Local MCP config — contains tenant URL (use .mcp.json.example as template)
+.mcp.json
+
+# Internal development docs — process notes, discovery logs, AI coding instructions
+.dev-docs/
+
+# Compiled output
+/dist
+/build
+/tmp
+
+# Deployment artifact
+/out
+
+# Dependencies
+/node_modules
+
+# IDEs and editors
+/.idea
+*.iml
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.history/
+
+# IDE - VSCode
+/.vscode/*
+!/.vscode/settings.json
+!/.vscode/tasks.json
+!/.vscode/launch.json
+!/.vscode/extensions.json
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# app-settings plugin local files
+/settings/local-mock-data/secrets.json
+/settings/local-mock-data/persistence/

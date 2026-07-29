@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloom for Dynatrace — What should I prioritize today?</title>
+  <meta name="description" content="A Dynatrace App that runs 14 detectors across your environment and tells you exactly what to fix first. Open source, community built." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0e1117;
+      --surface:    #151b23;
+      --surface2:   #1c2333;
+      --border:     #2a313b;
+      --text:       #e6edf3;
+      --muted:      #7d8590;
+      --primary:    #7c5cfc;
+      --primary-dim:#3d2b8e;
+      --success:    #3fb950;
+      --warning:    #d29922;
+      --critical:   #f85149;
+      --radius:     10px;
+      --radius-lg:  16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── NAV ─────────────────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(14,17,23,.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .nav-brand span {
+      font-weight: 700; font-size: 18px; letter-spacing: .16em; color: var(--text);
+    }
+    .nav-links { display: flex; gap: 24px; list-style: none; }
+    .nav-links a { color: var(--muted); font-size: 14px; transition: color .15s; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta {
+      background: var(--primary); color: #fff; padding: 8px 18px;
+      border-radius: var(--radius); font-size: 14px; font-weight: 500;
+      transition: opacity .15s;
+    }
+    .nav-cta:hover { opacity: .85; text-decoration: none; }
+
+    /* ── HERO ────────────────────────────────────────────────────── */
+    .hero {
+      max-width: 900px; margin: 0 auto;
+      padding: 80px 24px 64px;
+      text-align: center;
+    }
+    .hero-mark {
+      display: inline-flex; align-items: center; gap: 14px;
+      margin-bottom: 32px;
+    }
+    .hero-mark .wordmark {
+      font-size: 48px; font-weight: 700; letter-spacing: .16em;
+      background: linear-gradient(135deg, #7c5cfc 0%, #a78bfa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 42px); font-weight: 700;
+      color: var(--text); margin-bottom: 16px;
+    }
+    .hero .sub {
+      font-size: 18px; color: var(--muted); max-width: 600px;
+      margin: 0 auto 36px;
+    }
+    .hero-badges {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin-bottom: 40px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--muted);
+    }
+    .badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .btn-primary {
+      background: var(--primary); color: #fff; padding: 12px 28px;
+      border-radius: var(--radius); font-size: 15px; font-weight: 500;
+      transition: opacity .15s;
+    }
+    .btn-primary:hover { opacity: .85; text-decoration: none; }
+    .btn-ghost {
+      background: transparent; color: var(--text); padding: 12px 28px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      font-size: 15px; font-weight: 500; transition: border-color .15s;
+    }
+    .btn-ghost:hover { border-color: var(--primary); text-decoration: none; }
+
+    .disclaimer {
+      margin: 40px auto 0; max-width: 680px; padding: 14px 20px;
+      background: rgba(210,153,34,.08); border: 1px solid rgba(210,153,34,.3);
+      border-radius: var(--radius); font-size: 13.5px; color: var(--muted);
+      text-align: left;
+    }
+
+    /* ── SCORE PREVIEW ───────────────────────────────────────────── */
+    .score-preview {
+      max-width: 800px; margin: 0 auto 80px;
+      padding: 0 24px;
+    }
+    .score-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 32px;
+      display: grid; gap: 24px;
+      grid-template-columns: auto 1fr;
+    }
+    .score-gauge {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .gauge-ring {
+      width: 120px; height: 120px; position: relative;
+    }
+    .gauge-ring svg { transform: rotate(-90deg); }
+    .gauge-num {
+      position: absolute; inset: 0; display: flex; align-items: center;
+      justify-content: center; flex-direction: column;
+    }
+    .gauge-num .n { font-size: 36px; font-weight: 700; color: var(--text); }
+    .gauge-num .l { font-size: 11px; color: var(--muted); }
+    .pillars { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+    .pillar { display: flex; align-items: center; gap: 12px; }
+    .pillar-label { font-size: 13px; color: var(--muted); width: 90px; }
+    .pillar-bar-bg {
+      flex: 1; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden;
+    }
+    .pillar-bar { height: 100%; border-radius: 999px; }
+    .pillar-val { font-size: 13px; font-weight: 600; color: var(--text); width: 36px; text-align: right; }
+    .delta-row {
+      grid-column: 1 / -1; display: flex; gap: 16px; flex-wrap: wrap;
+      border-top: 1px solid var(--border); padding-top: 20px;
+    }
+    .delta-chip {
+      flex: 1; min-width: 140px; padding: 14px 16px;
+      border-radius: var(--radius); display: flex; flex-direction: column; gap: 4px;
+    }
+    .delta-chip .dc-val { font-size: 28px; font-weight: 700; }
+    .delta-chip .dc-lbl { font-size: 12px; }
+
+    /* ── SECTION WRAPPER ─────────────────────────────────────────── */
+    section { padding: 64px 24px; }
+    .inner { max-width: 900px; margin: 0 auto; }
+    .section-label {
+      font-size: 12px; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--primary); margin-bottom: 12px;
+    }
+    h2 { font-size: clamp(22px, 4vw, 32px); font-weight: 700; margin-bottom: 16px; }
+    .section-lead { color: var(--muted); max-width: 580px; margin-bottom: 40px; }
+
+    /* ── DETECTORS GRID ──────────────────────────────────────────── */
+    .pillar-block { margin-bottom: 40px; }
+    .pillar-heading {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 16px; font-weight: 600; margin-bottom: 16px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .pillar-emoji { font-size: 20px; }
+    .detector-list { display: flex; flex-direction: column; gap: 8px; }
+    .detector-row {
+      display: grid; grid-template-columns: 48px 1fr auto auto;
+      align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 16px;
+      font-size: 14px;
+    }
+    .det-code {
+      font-size: 11px; font-weight: 700; font-family: monospace;
+      color: var(--primary); background: var(--primary-dim);
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .det-window { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .det-weight {
+      font-size: 12px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px;
+      background: var(--surface2); color: var(--muted);
+    }
+    .det-weight.high { color: var(--critical); background: rgba(248,81,73,.1); }
+
+    /* ── FORMULA ─────────────────────────────────────────────────── */
+    .formula-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 32px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 16px; line-height: 2;
+      color: var(--text);
+    }
+    .formula-box .hl { color: var(--primary); font-weight: 700; }
+    .factors-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+    }
+    .factor-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+    }
+    .factor-card .fc-code {
+      font-size: 22px; font-weight: 700; color: var(--primary);
+      font-family: monospace; margin-bottom: 6px;
+    }
+    .factor-card .fc-label { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .factor-card .fc-desc { font-size: 12px; color: var(--muted); }
+
+    /* ── SCORE RANGES ────────────────────────────────────────────── */
+    .ranges { display: flex; flex-direction: column; gap: 10px; }
+    .range-row {
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 20px;
+    }
+    .range-score { font-size: 20px; font-weight: 700; width: 80px; font-family: monospace; }
+    .range-bar-bg {
+      flex: 1; height: 6px; background: var(--border);
+      border-radius: 999px; overflow: hidden;
+    }
+    .range-bar { height: 100%; border-radius: 999px; }
+    .range-label { font-size: 14px; color: var(--muted); }
+
+    /* ── DELTA ───────────────────────────────────────────────────── */
+    .delta-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .delta-table th, .delta-table td {
+      padding: 12px 16px; text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .delta-table th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .status-pill {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      padding: 2px 10px; border-radius: 999px; font-family: monospace;
+    }
+
+    /* ── COST ────────────────────────────────────────────────────── */
+    .cost-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .cost-table th, .cost-table td {
+      padding: 12px 16px; text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .cost-table th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .cost-table tr:last-child td { border-bottom: none; }
+
+    /* ── INSTALL ─────────────────────────────────────────────────── */
+    .steps { display: flex; flex-direction: column; gap: 24px; }
+    .step { display: flex; gap: 20px; }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px;
+    }
+    .step-body { flex: 1; }
+    .step-body h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    pre {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; overflow-x: auto;
+      font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px;
+      color: var(--text); margin-top: 8px; line-height: 1.6;
+    }
+    .scopes-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    .scopes-table th, .scopes-table td {
+      padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .scopes-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .scopes-table code { font-family: monospace; color: var(--primary); font-size: 12px; }
+
+    /* ── LIMITATIONS ─────────────────────────────────────────────── */
+    .limit-list { display: flex; flex-direction: column; gap: 12px; }
+    .limit-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 20px;
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .limit-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+    .limit-body h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .limit-body p { font-size: 13px; color: var(--muted); }
+
+    /* ── FOOTER ──────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 24px; text-align: center;
+      font-size: 13px; color: var(--muted);
+    }
+    footer a { color: var(--muted); }
+
+    /* ── RESPONSIVE ──────────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .score-card { grid-template-columns: 1fr; }
+      .detector-row { grid-template-columns: 40px 1fr; }
+      .det-window, .det-weight { display: none; }
+      nav .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <!-- BLOOM primary mark: 2 rings + filament -->
+    <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
+      <g stroke="#7c5cfc" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 5.2C24 5.2 39.6 14.2 39.6 27.8C39.6 36.9 32.6 43 24 43C15.4 43 8.4 36.9 8.4 27.8C8.4 14.2 24 5.2 24 5.2Z"/>
+        <path d="M24 5.2C24 5.2 39.6 14.2 39.6 27.8C39.6 36.9 32.6 43 24 43C15.4 43 8.4 36.9 8.4 27.8C8.4 14.2 24 5.2 24 5.2Z" transform="translate(24 31) scale(0.6) translate(-24 -31)"/>
+        <circle cx="24" cy="30.5" r="2.3" fill="#7c5cfc" stroke="none"/>
+      </g>
+    </svg>
+    <span>BLOOM</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#detectors">Detectors</a></li>
+    <li><a href="#score">Score</a></li>
+    <li><a href="#install">Install</a></li>
+    <li><a href="#limitations">Limitations</a></li>
+  </ul>
+  <a class="nav-cta" href="https://github.com/adrianorafael/bloom-for-dynatrace">GitHub →</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-mark">
+    <svg width="64" height="64" viewBox="0 0 48 48" aria-hidden="true">
+      <g stroke="#7c5cfc" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 5.2C24 5.2 39.6 14.2 39.6 27.8C39.6 36.9 32.6 43 24 43C15.4 43 8.4 36.9 8.4 27.8C8.4 14.2 24 5.2 24 5.2Z"/>
+        <path d="M24 5.2C24 5.2 39.6 14.2 39.6 27.8C39.6 36.9 32.6 43 24 43C15.4 43 8.4 36.9 8.4 27.8C8.4 14.2 24 5.2 24 5.2Z" transform="translate(24 31) scale(0.6) translate(-24 -31)"/>
+        <circle cx="24" cy="30.5" r="2.3" fill="#7c5cfc" stroke="none"/>
+      </g>
+    </svg>
+    <span class="wordmark">BLOOM</span>
+  </div>
+
+  <h1>What should I prioritize today?</h1>
+  <p class="sub">
+    A Dynatrace App that runs 14 detectors across your environment and tells you exactly
+    what to fix first — with a score that tracks whether things are getting better or worse.
+  </p>
+
+  <div class="hero-badges">
+    <span class="badge"><span class="dot" style="background:#1496ff"></span>Dynatrace AppEngine</span>
+    <span class="badge"><span class="dot" style="background:#3178c6"></span>TypeScript · strict</span>
+    <span class="badge"><span class="dot" style="background:#7c5cfc"></span>Strato Design System</span>
+    <span class="badge"><span class="dot" style="background:#3fb950"></span>14 detectors</span>
+    <span class="badge"><span class="dot" style="background:#d29922"></span>~0.8 GB / scan</span>
+  </div>
+
+  <div class="hero-actions">
+    <a class="btn-primary" href="#install">Get started</a>
+    <a class="btn-ghost" href="https://github.com/adrianorafael/bloom-for-dynatrace">View on GitHub</a>
+  </div>
+
+  <div class="disclaimer">
+    ⚠️ <strong>Community project.</strong> Not an official Dynatrace product.
+    The app reads your observability data using scopes you grant it — it never writes to your environment
+    except to persist its own scan history in App State and optionally in Grail.
+  </div>
+</div>
+
+<!-- SCORE PREVIEW CARD -->
+<div class="score-preview">
+  <div class="score-card">
+    <div class="score-gauge">
+      <div class="gauge-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#2a313b" stroke-width="8"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#7c5cfc" stroke-width="8"
+            stroke-dasharray="314" stroke-dashoffset="88" stroke-linecap="round"/>
+        </svg>
+        <div class="gauge-num"><span class="n">72</span><span class="l">/ 100</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">Bloom Score</div>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="pillar-label">Reliability</span>
+        <div class="pillar-bar-bg"><div class="pillar-bar" style="width:65%;background:#f85149"></div></div>
+        <span class="pillar-val">65.2</span>
+      </div>
+      <div class="pillar">
+        <span class="pillar-label">Efficiency</span>
+        <div class="pillar-bar-bg"><div class="pillar-bar" style="width:84%;background:#d29922"></div></div>
+        <span class="pillar-val">84.0</span>
+      </div>
+      <div class="pillar">
+        <span class="pillar-label">Hygiene</span>
+        <div class="pillar-bar-bg"><div class="pillar-bar" style="width:78%;background:#3fb950"></div></div>
+        <span class="pillar-val">78.5</span>
+      </div>
+    </div>
+    <div class="delta-row">
+      <div class="delta-chip" style="background:rgba(124,92,252,.08);">
+        <span class="dc-val" style="color:#7c5cfc">3</span>
+        <span class="dc-lbl" style="color:var(--muted)">New findings</span>
+      </div>
+      <div class="delta-chip" style="background:rgba(63,185,80,.08);">
+        <span class="dc-val" style="color:#3fb950">7</span>
+        <span class="dc-lbl" style="color:var(--muted)">Bottlenecks removed</span>
+      </div>
+      <div class="delta-chip" style="background:rgba(42,49,59,.5);">
+        <span class="dc-val" style="color:var(--muted)">12</span>
+        <span class="dc-lbl" style="color:var(--muted)">Still open</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETECTORS -->
+<section id="detectors" style="background:var(--surface);">
+  <div class="inner">
+    <div class="section-label">Coverage</div>
+    <h2>14 detectors. 3 pillars. 5 layers.</h2>
+    <p class="section-lead">
+      Each detector runs on a validated DQL query or SDK call, returns up to 5 findings, and contributes
+      to the score through a weighted penalty formula. D06 is an intentional gap.
+    </p>
+
+    <div class="pillar-block">
+      <div class="pillar-heading">
+        <span class="pillar-emoji">🔴</span>
+        Reliability — <em style="font-weight:400;color:var(--muted)">Is the environment delivering what it promises?</em>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted);font-weight:400">50% of score</span>
+      </div>
+      <div class="detector-list">
+        <div class="detector-row"><span class="det-code">D02</span><span>Recurring alerts — repeated problem triggers</span><span class="det-window">7 d</span><span class="det-weight">W 1.2</span></div>
+        <div class="detector-row"><span class="det-code">D03</span><span>High error rate in logs</span><span class="det-window">24 h</span><span class="det-weight">W 1.0</span></div>
+        <div class="detector-row"><span class="det-code">D05</span><span>Problems open longer than 24 h</span><span class="det-window">7 d</span><span class="det-weight high">W 1.5</span></div>
+        <div class="detector-row"><span class="det-code">D09</span><span>SLOs closest to burning their error budget</span><span class="det-window">7 d</span><span class="det-weight high">W 1.5</span></div>
+        <div class="detector-row"><span class="det-code">D10</span><span>Mobile views with worst UX latency (p75)</span><span class="det-window">7 d</span><span class="det-weight">W 0.8</span></div>
+        <div class="detector-row"><span class="det-code">D11</span><span>Degraded network connections (DNS errors, packet loss)</span><span class="det-window">24 h</span><span class="det-weight">W 0.9</span></div>
+        <div class="detector-row"><span class="det-code">D13</span><span>Slowest external APIs at p95</span><span class="det-window">3 h</span><span class="det-weight">W 1.1</span></div>
+        <div class="detector-row"><span class="det-code">D14</span><span>Worst database query performance at p95</span><span class="det-window">3 h</span><span class="det-weight">W 1.2</span></div>
+        <div class="detector-row"><span class="det-code">D15</span><span>Failing or degraded synthetic monitors</span><span class="det-window">24 h</span><span class="det-weight">W 1.0</span></div>
+      </div>
+    </div>
+
+    <div class="pillar-block">
+      <div class="pillar-heading">
+        <span class="pillar-emoji">🟡</span>
+        Efficiency — <em style="font-weight:400;color:var(--muted)">Am I wasting or saturating resources?</em>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted);font-weight:400">30% of score</span>
+      </div>
+      <div class="detector-list">
+        <div class="detector-row"><span class="det-code">D04</span><span>Infrastructure hosts above 90% utilization</span><span class="det-window">24 h</span><span class="det-weight">W 1.2</span></div>
+        <div class="detector-row"><span class="det-code">D12</span><span>Kubernetes pods with most restarts</span><span class="det-window">24 h</span><span class="det-weight">W 1.0</span></div>
+      </div>
+    </div>
+
+    <div class="pillar-block">
+      <div class="pillar-heading">
+        <span class="pillar-emoji">🔵</span>
+        Hygiene — <em style="font-weight:400;color:var(--muted)">Is process debt accumulating?</em>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted);font-weight:400">20% of score</span>
+      </div>
+      <div class="detector-list">
+        <div class="detector-row"><span class="det-code">D01</span><span>Alert fatigue — entities triggering too many alerts</span><span class="det-window">7 d</span><span class="det-weight">W 0.8</span></div>
+        <div class="detector-row"><span class="det-code">D07</span><span>Critical vulnerabilities open longer than 7 days</span><span class="det-window">6 h</span><span class="det-weight high">W 1.4</span></div>
+        <div class="detector-row"><span class="det-code">D08</span><span>Workflows with highest failure rate</span><span class="det-window">7 d</span><span class="det-weight">W 0.7</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCORE -->
+<section id="score">
+  <div class="inner">
+    <div class="section-label">Scoring model</div>
+    <h2>How the Bloom Score works</h2>
+    <p class="section-lead">
+      Exponential decay means the first few critical problems cost far more than the fiftieth.
+      The score is a measure of aggregate load, not a count.
+    </p>
+
+    <div class="formula-box">
+      <div>Bloom &nbsp;=&nbsp; <span class="hl">0.50</span> × Reliability &nbsp;+&nbsp; <span class="hl">0.30</span> × Efficiency &nbsp;+&nbsp; <span class="hl">0.20</span> × Hygiene</div>
+      <div style="margin-top:12px;font-size:14px;color:var(--muted)">pillar &nbsp;=&nbsp; 100 × exp( −Σpenalties ÷ (60 × healthy_detectors) )</div>
+    </div>
+
+    <div class="factors-grid" style="margin-bottom:40px;">
+      <div class="factor-card">
+        <div class="fc-code">S</div>
+        <div class="fc-label">Severity</div>
+        <div class="fc-desc">critical 10 · high 6 · medium 3 · low 1</div>
+      </div>
+      <div class="factor-card">
+        <div class="fc-code">W</div>
+        <div class="fc-label">Detector weight</div>
+        <div class="fc-desc">0.7 – 1.5 per detector type</div>
+      </div>
+      <div class="factor-card">
+        <div class="fc-code">A</div>
+        <div class="fc-label">Age</div>
+        <div class="fc-desc">1.0 – 1.5, saturates at 10 days open</div>
+      </div>
+      <div class="factor-card">
+        <div class="fc-code">I</div>
+        <div class="fc-label">Impact</div>
+        <div class="fc-desc">0.5 – 1.5, intensity within detector scale</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:40px;">
+      <h3 style="font-size:17px;font-weight:600;margin-bottom:16px;">Score ranges</h3>
+      <div class="ranges">
+        <div class="range-row"><span class="range-score" style="color:#3fb950">90–100</span><div class="range-bar-bg"><div class="range-bar" style="width:95%;background:#3fb950"></div></div><span class="range-label">Clean environment, issues are isolated</span></div>
+        <div class="range-row"><span class="range-score" style="color:#7c5cfc">70–89</span><div class="range-bar-bg"><div class="range-bar" style="width:79%;background:#7c5cfc"></div></div><span class="range-label">Healthy with known debt</span></div>
+        <div class="range-row"><span class="range-score" style="color:#d29922">40–69</span><div class="range-bar-bg"><div class="range-bar" style="width:55%;background:#d29922"></div></div><span class="range-label">Real accumulated work</span></div>
+        <div class="range-row"><span class="range-score" style="color:#f85149">&lt; 40</span><div class="range-bar-bg"><div class="range-bar" style="width:20%;background:#f85149"></div></div><span class="range-label">Multiple simultaneous critical problems</span></div>
+      </div>
+    </div>
+
+    <h3 style="font-size:17px;font-weight:600;margin-bottom:12px;">Delta — the number that matters most</h3>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:20px;">
+      Every finding has a stable SHA-256 fingerprint that survives between scans. This enables exact change tracking.
+    </p>
+    <table class="delta-table">
+      <thead>
+        <tr><th>Status</th><th>Meaning</th><th>Condition</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="status-pill" style="background:rgba(124,92,252,.15);color:#7c5cfc">NEW</span></td>
+          <td>First seen in this scan</td>
+          <td style="color:var(--muted);font-size:13px">Fingerprint didn't exist before</td>
+        </tr>
+        <tr>
+          <td><span class="status-pill" style="background:rgba(125,133,144,.15);color:#7d8590">PERSISTING</span></td>
+          <td>Was there, still there</td>
+          <td style="color:var(--muted);font-size:13px">Fingerprint matched previous scan</td>
+        </tr>
+        <tr>
+          <td><span class="status-pill" style="background:rgba(63,185,80,.15);color:#3fb950">RESOLVED</span></td>
+          <td>Gone and confirmed</td>
+          <td style="color:var(--muted);font-size:13px">Existed before + detector ran OK + fingerprint absent</td>
+        </tr>
+        <tr>
+          <td><span class="status-pill" style="background:rgba(210,153,34,.15);color:#d29922">UNKNOWN</span></td>
+          <td>Gone but not confirmed</td>
+          <td style="color:var(--muted);font-size:13px">Detector was blind — never counts as RESOLVED</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:16px;padding:14px 16px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);">
+      <strong style="color:var(--text)">Anti-blindness rule:</strong>
+      A pillar with blind detectors is capped at its previous score.
+      Disabling detectors never artificially improves the Bloom Score.
+    </p>
+  </div>
+</section>
+
+<!-- COST -->
+<section style="background:var(--surface);">
+  <div class="inner">
+    <div class="section-label">Cost awareness</div>
+    <h2>~0.79 GB per scan. Hard ceiling: 2 GB.</h2>
+    <p class="section-lead">
+      Every scan declares how much it scanned. Above 2 GB, remaining detectors are aborted and
+      marked blind rather than spending silently. D01/D02/D05 share one query — no triple-counting.
+    </p>
+    <table class="cost-table">
+      <thead><tr><th>Class</th><th>Detectors</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span style="color:#3fb950;font-weight:600">🟢 Free</span></td>
+          <td style="color:var(--muted)">D04, D08, D09, D11, D12, D15</td>
+          <td>0 GB — metrics and system events</td>
+        </tr>
+        <tr>
+          <td><span style="color:#7c5cfc;font-weight:600">🟣 Sampled</span></td>
+          <td style="color:var(--muted)">D03, D10, D13, D14</td>
+          <td>~0.02 GB each (1 in 100 records)</td>
+        </tr>
+        <tr>
+          <td><span style="color:#d29922;font-weight:600">🟡 Medium</span></td>
+          <td style="color:var(--muted)">D07</td>
+          <td>~0.12 GB</td>
+        </tr>
+        <tr>
+          <td><span style="color:#f85149;font-weight:600">🔴 Shared</span></td>
+          <td style="color:var(--muted)">D01 + D02 + D05</td>
+          <td>0.62 GB — <strong>one query, shared by all three</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section id="install">
+  <div class="inner">
+    <div class="section-label">Installation</div>
+    <h2>Deploy in 3 steps</h2>
+    <p class="section-lead">Requires Node.js ≥ 18, a Dynatrace environment with AppEngine, and the <code style="font-family:monospace;color:var(--primary)">dt-app</code> CLI.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Clone and install</h3>
+          <pre>git clone https://github.com/adrianorafael/bloom-for-dynatrace.git
+cd bloom-for-dynatrace
+npm install</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Set your environment</h3>
+          <p style="font-size:14px;color:var(--muted);margin-bottom:8px;">Edit <code style="font-family:monospace;color:var(--primary)">app.config.json</code> and replace the placeholder with your tenant ID:</p>
+          <pre>"environmentUrl": "https://your-tenant.apps.dynatrace.com/"</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Deploy</h3>
+          <pre>npm run deploy</pre>
+          <p style="font-size:13px;color:var(--muted);margin-top:10px;">The CLI prompts for authentication if needed. After deployment, search for "Bloom" in your Dynatrace App Catalog.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size:17px;font-weight:600;margin:40px 0 12px;">Required scopes</h3>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:12px;">Declared in <code style="font-family:monospace;color:var(--primary)">app.config.json</code> and requested automatically during install.</p>
+    <table class="scopes-table">
+      <thead><tr><th>Scope</th><th>Used by</th></tr></thead>
+      <tbody>
+        <tr><td><code>storage:events:read</code></td><td>D01/D02/D05 Davis problems · D08 system events</td></tr>
+        <tr><td><code>storage:logs:read</code></td><td>D03 error logs</td></tr>
+        <tr><td><code>storage:metrics:read</code></td><td>D04, D11, D12, D15</td></tr>
+        <tr><td><code>storage:user.events:read</code></td><td>D10 mobile RUM</td></tr>
+        <tr><td><code>storage:spans:read</code></td><td>D13, D14 traces</td></tr>
+        <tr><td><code>storage:security.events:read</code></td><td>D07 vulnerabilities</td></tr>
+        <tr><td><code>storage:events:write</code></td><td>Optional Grail archival of scan history</td></tr>
+        <tr><td><code>slo:slos:read</code></td><td>D09 — SLOs are not queryable via DQL</td></tr>
+        <tr><td><code>state:app-states:read/write</code></td><td>Scan cache and score history</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- LIMITATIONS -->
+<section id="limitations" style="background:var(--surface);">
+  <div class="inner">
+    <div class="section-label">Honesty section</div>
+    <h2>What the app declares it doesn't know</h2>
+    <p class="section-lead">
+      When Bloom can't measure something directly, it says so — with a dashed border in the Layer View
+      and a note in the finding description. These aren't bugs; they're declared trade-offs.
+    </p>
+    <div class="limit-list">
+      <div class="limit-item">
+        <span class="limit-icon">🔌</span>
+        <div class="limit-body">
+          <h4>D11 uses DNS errors as a network proxy</h4>
+          <p>TCP retransmission isn't available in Grail. DNS error rate and packet loss correlate with network degradation — they're not a direct measurement of it.</p>
+        </div>
+      </div>
+      <div class="limit-item">
+        <span class="limit-icon">🤖</span>
+        <div class="limit-body">
+          <h4>D15 is a synthetic robot, not a real user</h4>
+          <p>Synthetic monitors run from fixed geographic locations on a schedule. They report SLA compliance, not actual end-user experience.</p>
+        </div>
+      </div>
+      <div class="limit-item">
+        <span class="limit-icon">📊</span>
+        <div class="limit-body">
+          <h4>D03, D13, D14 read 1 in 100 records</h4>
+          <p>Sampling keeps cost under control. Counts appear as estimates (~3,100 errors) rather than exact figures.</p>
+        </div>
+      </div>
+      <div class="limit-item">
+        <span class="limit-icon">📉</span>
+        <div class="limit-body">
+          <h4>D10 requires 30 samples minimum</h4>
+          <p>Below that threshold, severity is downgraded and the impact factor is fixed at 0.5. A percentile computed over a handful of events is noise, not signal.</p>
+        </div>
+      </div>
+      <div class="limit-item">
+        <span class="limit-icon">🏗️</span>
+        <div class="limit-body">
+          <h4>Top 5 per detector, not a full inventory</h4>
+          <p>If a detector finds 40 pods with restarts, you see the 5 worst. Bloom prioritizes — it doesn't replace your full observability view.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:12px;">
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+      <g stroke="#7c5cfc" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 5.2C24 5.2 39.6 14.2 39.6 27.8C39.6 36.9 32.6 43 24 43C15.4 43 8.4 36.9 8.4 27.8C8.4 14.2 24 5.2 24 5.2Z"/>
+        <path d="M24 5.2C24 5.2 39.6 14.2 39.6 27.8C39.6 36.9 32.6 43 24 43C15.4 43 8.4 36.9 8.4 27.8C8.4 14.2 24 5.2 24 5.2Z" transform="translate(24 31) scale(0.6) translate(-24 -31)"/>
+        <circle cx="24" cy="30.5" r="2.3" fill="#7c5cfc" stroke="none"/>
+      </g>
+    </svg>
+    <strong>BLOOM for Dynatrace</strong>
+  </div>
+  <div>
+    Community project by <a href="https://github.com/adrianorafael">Adriano Silva</a> ·
+    Not affiliated with or endorsed by Dynatrace ·
+    <a href="https://github.com/adrianorafael/bloom-for-dynatrace/blob/main/LICENSE">MIT License</a>
+  </div>
+</footer>
+
+</body>
+</html>

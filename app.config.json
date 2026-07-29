@@ -1,0 +1,26 @@
+{
+  "$schema": "./.dt-app/app.config.schema.json",
+  "environmentUrl": "https://<your-tenant-id>.apps.dynatrace.com/",
+  "app": {
+    "name": "BLOOM",
+    "version": "0.4.0",
+    "description": "Continuous Optimization — what to prioritize today in this environment",
+    "id": "my.bloom",
+    "scopes": [
+      { "name": "storage:events:read", "comment": "D01/D02/D05 davis problems, D08 system events" },
+      { "name": "storage:logs:read", "comment": "D03 error logs" },
+      { "name": "storage:metrics:read", "comment": "D04, D11, D12, D15" },
+      { "name": "storage:user.events:read", "comment": "D10 — scope por tabela, exigido pelo Grail" },
+      { "name": "storage:entities:read", "comment": "entity name resolution" },
+      { "name": "storage:bizevents:read", "comment": "read previous BLOOM snapshot" },
+      { "name": "storage:events:write", "comment": "ingest BLOOM snapshot — o único write. NÃO trocar por storage:bizevents:write: esse nome não existe e a autenticação do dt-app falha inteira" },
+      { "name": "storage:buckets:read", "comment": "bucket inventory and cost" },
+      { "name": "storage:security.events:read", "comment": "D07 vulnerabilities" },
+      { "name": "storage:spans:read", "comment": "D13, D14" },
+      { "name": "storage:system:read", "comment": "dt.system.* metadata" },
+      { "name": "slo:slos:read", "comment": "D09 — SLO is not queryable via DQL" },
+      { "name": "state:app-states:read", "comment": "last scan cache" },
+      { "name": "state:app-states:write", "comment": "last scan cache" }
+    ]
+  }
+}
