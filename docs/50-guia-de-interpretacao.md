@@ -195,23 +195,22 @@ Três casos em que o BLOOM avisa em vez de fingir precisão.
 
 ---
 
-## 8. Lendo o Layer View
+## 8. Lendo as telas (a partir da 0.5.1)
 
-As 5 camadas aparecem sempre na mesma ordem, de fora para dentro:
-`User Experience` → `Applications` → `Data` → `Network` → `Infrastructure`.
+**Hoje** responde "o que priorizar e quanto confiar", de cima para baixo:
 
-| Elemento | O que mostra |
+| Bloco | O que mostra |
 |---|---|
-| **Barra** | Participação da camada na penalidade **total** — onde dói mais |
-| **`8/8 probes`** | Detectores da camada que reportaram dados |
-| **Badge `9 P1`** | Quantos findings `critical` |
-| **Badge `OK`** | Mediu e não achou nada |
-| **Badge `no data`** + borda tracejada | **Não mediu** |
+| **Avisos** | Detectores que não mediram, linha de base, dados com mais de 24 h, análise que falhou |
+| **Bloom Score** | Gauge 0–100, variação desde a última análise e uma barra por pilar. Pilar sem dados aparece como **Sem medição**, nunca 0 |
+| **Desde o último scan** | Novos · Resolvidos · Persistentes · **Sem medição** |
+| **Prioridades** | Achados abertos ordenados pela penalidade. Selecionar um achado abre o painel com a evidência, a DQL e o link para o app nativo |
+| **Onde dói** | Participação de cada camada na penalidade **total**, com link para a tela da camada |
+| **Cobertura** | Estado de cada detector: Mediu · Parcial · Sem dados · Falhou |
 
-**A distinção entre borda cheia e tracejada é o ponto mais importante da tela.** Camada vazia com
-borda cheia = "medi e está limpo". Tracejada = "não sei". São coisas opostas.
+A **tela da camada** lista os detectores da camada (`D08 · Eventos de sistema`), cada um com seu estado de medição, e os achados da camada.
 
-Clicar na camada abre os detectores dela, cada um identificado pelo código (`D08`) e nome.
+**"Sem medição" e "mediu e não achou nada" são coisas opostas.** A interface sempre diz qual das duas em texto, não só por cor ou borda.
 
 ---
 

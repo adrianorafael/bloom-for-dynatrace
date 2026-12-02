@@ -108,7 +108,7 @@ Every finding has a **stable fingerprint** that survives between scans even when
 
 ## Reading the screens
 
-The interface follows the user's Dynatrace language (Portuguese or English) and the platform theme (light or dark). It is built only from Strato components.
+The interface is in Portuguese when the user's Dynatrace language or regional format is Portuguese, and in English otherwise. It follows the platform theme (light or dark). It is built only from Strato components.
 
 **Today** answers *"what should I prioritize, and how much can I trust it?"*, top to bottom:
 

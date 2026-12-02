@@ -18,7 +18,7 @@ export const ScanDetails = ({ snapshot }: { snapshot: Snapshot }) => {
   const rows: Array<[string, string]> = [
     [t('details.scanId'), snapshot.scanId.slice(0, 8)],
     [t('details.duration'), `${intl.formatNumber(snapshot.durationMs / 1000, { maximumFractionDigits: 1 })} s`],
-    [t('details.scanned'), gb < 0.001 ? '< 0,001 GB' : `${intl.formatNumber(gb, { maximumFractionDigits: 3 })} GB`],
+    [t('details.scanned'), gb < 0.001 ? `< ${intl.formatNumber(0.001)} GB` : `${intl.formatNumber(gb, { maximumFractionDigits: 3 })} GB`],
     [t('details.savedTo'), snapshot.persistence?.grail ? 'App state + Grail' : 'App state'],
     [
       t('details.baseline'),

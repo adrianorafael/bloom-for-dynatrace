@@ -161,7 +161,7 @@ export const History = () => {
         cell: ({ rowData }) => {
           if (rowData.scannedBytes < 0) return <>—</>;
           const gb = rowData.scannedBytes / 1024 ** 3;
-          return <>{gb < 0.001 ? '< 0,001 GB' : `${intl.formatNumber(gb, { maximumFractionDigits: 3 })} GB`}</>;
+          return <>{gb < 0.001 ? `< ${intl.formatNumber(0.001)} GB` : `${intl.formatNumber(gb, { maximumFractionDigits: 3 })} GB`}</>;
         },
       },
     ],

@@ -3,19 +3,23 @@
  * com fallback para inglês. pt-* → pt-BR; qualquer outro → en.
  */
 
-import { getLanguage } from '@dynatrace-sdk/user-preferences';
+import { getLanguage, getRegionalFormat } from '@dynatrace-sdk/user-preferences';
 import React, { useCallback } from 'react';
 import { IntlProvider, useIntl } from 'react-intl';
 import { en, ptBR, type MessageId } from './messages';
 
+/**
+ * O idioma da plataforma pode não oferecer português; o formato regional
+ * (ex.: pt-BR) é a segunda fonte. Qualquer outro caso → inglês.
+ */
 function resolveLocale(): 'pt-BR' | 'en' {
-  let lang = 'en';
+  const isPt = (v?: string) => (v ?? '').toLowerCase().startsWith('pt');
   try {
-    lang = getLanguage() || 'en';
+    if (isPt(getLanguage()) || isPt(getRegionalFormat())) return 'pt-BR';
   } catch {
-    // Fora da plataforma (testes, preview) não há preferência: inglês.
+    // Fora da plataforma (testes, preview) não há preferência.
   }
-  return lang.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en';
+  return 'en';
 }
 
 export const I18nProvider = ({ children }: { children: React.ReactNode }) => {

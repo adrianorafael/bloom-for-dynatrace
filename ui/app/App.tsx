@@ -14,7 +14,7 @@
  */
 
 import { AppHeader, PageLayout } from '@dynatrace/strato-components/layouts';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { FindingDetails } from './components/FindingDetails';
 import { useT } from './i18n/I18n';
@@ -27,6 +27,9 @@ export const App = () => {
   const { t } = useT();
   const { pathname } = useLocation();
   const { selected, select } = useScan();
+
+  // O painel pertence à lista que o abriu: trocar de tela fecha o detalhe.
+  useEffect(() => select(null), [pathname, select]);
 
   return (
     <PageLayout>

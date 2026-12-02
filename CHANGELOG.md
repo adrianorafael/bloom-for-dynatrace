@@ -9,6 +9,14 @@ the person running the app.
 The version here must match `app.config.json` → `app.version`, which is the single source
 of truth.
 
+## [0.5.2] - 2026-12-02
+
+### Fixed
+- The interface switches to Portuguese when either the Dynatrace language **or** the regional format is Portuguese, since the language list may not offer Portuguese.
+- "< 0.001 GB" now uses the user's decimal separator.
+- The finding detail panel closes when you switch screens.
+- In the "Running" banner, the progress bar now sits under the text instead of beside it.
+
 ## [0.5.1] - 2026-12-02
 
 ### Added
@@ -17,7 +25,7 @@ of truth.
 - **Finding detail panel**: select a finding to see its evidence against the threshold, the DQL that proves it (with copy), and a link to the native Dynatrace app. Before this release, clicking a finding did nothing.
 - **"Not measured" count** next to New, Resolved and Persisting, plus a **Coverage** panel that shows each detector's state.
 - **Layer page** for each of the five layers.
-- **Portuguese and English** interface, following the user's Dynatrace language preference.
+- **Portuguese and English** interface, chosen from the user's Dynatrace preferences, with English as the fallback.
 - **Warnings** for a failed scan (with **Try again**), the first-run baseline, and data older than 24 h.
 - The **Run analysis** tooltip shows the Grail volume the last scan used.
 

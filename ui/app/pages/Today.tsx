@@ -64,9 +64,11 @@ export const ScanMessages = () => {
           </MessageContainer.Prefix>
           <MessageContainer.Title>{t('scan.progress.title', { total })}</MessageContainer.Title>
           <MessageContainer.Description>
-            {t('scan.progress.description')}
-            {/* Sem progresso por detector na API: indeterminado, sem fingir (Q2). */}
-            <ProgressBar value="indeterminate" aria-label={t('today.running')} style={{ marginTop: 8 }} />
+            <Flex flexDirection="column" gap={8} style={{ width: '100%' }}>
+              <span aria-live="polite">{t('scan.progress.description')}</span>
+              {/* Sem progresso por detector na API: indeterminado, sem fingir (Q2). */}
+              <ProgressBar value="indeterminate" aria-label={t('today.running')} />
+            </Flex>
           </MessageContainer.Description>
         </MessageContainer>
       )}

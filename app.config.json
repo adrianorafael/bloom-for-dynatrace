@@ -3,7 +3,7 @@
   "environmentUrl": "https://YOUR-ENVIRONMENT.apps.dynatrace.com/",
   "app": {
     "name": "BLOOM",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "description": "Continuous Optimization — what to prioritize today in this environment",
     "id": "my.bloom",
     "icon": "./ui/assets/bloom-icon.svg",
