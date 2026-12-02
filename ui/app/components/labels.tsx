@@ -3,6 +3,7 @@
 import { Chip, HealthIndicator } from '@dynatrace/strato-components/content';
 import React from 'react';
 import { useT } from '../i18n/I18n';
+import type { MessageId } from '../i18n/messages';
 import type { DetectorHealth, FindingStatus, Severity } from '../state/types';
 
 const SEVERITY_COLOR: Record<Severity, 'critical' | 'warning' | 'neutral'> = {
@@ -46,4 +47,14 @@ export const DetectorHealthLabel = ({ health, label }: { health: DetectorHealth;
       </HealthIndicator.Label>
     </HealthIndicator>
   );
+};
+
+/** Título do detector no idioma do usuário; cai no título da API se faltar chave. */
+export const useDetectorTitle = () => {
+  const { t } = useT();
+  return (id: string, fallback: string) => {
+    const key = `detector.${id}` as MessageId;
+    const v = t(key);
+    return v === key ? fallback : v;
+  };
 };

@@ -10,18 +10,16 @@ import { MeterBarChart, SingleValue } from '@dynatrace/strato-components/charts'
 import { CodeSnippet, MessageContainer } from '@dynatrace/strato-components/content';
 import { Divider, Flex } from '@dynatrace/strato-components/layouts';
 import { Chip } from '@dynatrace/strato-components/content';
-import { ExternalLink, Heading, Link, Text } from '@dynatrace/strato-components/typography';
+import { ExternalLink, Heading, Text } from '@dynatrace/strato-components/typography';
 import Colors from '@dynatrace/strato-design-tokens/colors';
 import { XmarkIcon } from '@dynatrace/strato-icons';
-import React, { useMemo } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import React from 'react';
 import { useAge, useT } from '../i18n/I18n';
 import { useScan } from '../state/ScanContext';
-import { isRebuilt, layerViews, pillarOf } from '../state/selectors';
-import { LAYER_ORDER, LAYER_SLUG, type FindingRow } from '../state/types';
-import { useDetectorTitle } from './LayerDetectors';
-import { OnionMap } from './OnionMap';
-import { SeverityChip, StatusChip } from './labels';
+import { pillarOf } from '../state/selectors';
+import { PILLARS, type FindingRow } from '../state/types';
+import { SCENARIO_TEXT } from './scenarios';
+import { SeverityChip, StatusChip, useDetectorTitle } from './labels';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <Flex flexDirection="column" gap={6}>
@@ -37,16 +35,11 @@ export const FindingDetails = ({ finding, onClose }: { finding: FindingRow; onCl
   const age = useAge();
   const { metric } = finding;
   const isSdk = finding.detectorId === 'D09';
-  const { snapshot, source } = useScan();
+  const { snapshot } = useScan();
   const detectorTitle = useDetectorTitle();
   const catalog = snapshot?.catalog ?? [];
   const pillar = pillarOf(finding, catalog);
-  const position = LAYER_ORDER.indexOf(finding.layer) + 1;
-  // Mini-cebola: as 5 camadas com a do achado selecionada.
-  const mini = useMemo(
-    () => (snapshot ? layerViews(snapshot, isRebuilt(snapshot, source)) : []),
-    [snapshot, source],
-  );
+
   const max =
     metric.threshold !== undefined && metric.threshold > 0
       ? Math.max(metric.value, metric.threshold) * 1.25
@@ -98,35 +91,29 @@ export const FindingDetails = ({ finding, onClose }: { finding: FindingRow; onCl
         )}
       </Section>
 
-      {/* Toda a classificação do achado num lugar só (spec v2 §6.3). */}
-      <Section title={t('finding.where')}>
-        <Flex gap={12} alignItems="center">
-          {mini.length > 0 && (
-            <div style={{ width: 72, flexShrink: 0 }}>
-              <OnionMap layers={mini} selected={finding.layer} decorative size={72} />
-            </div>
-          )}
-          <Flex flexDirection="column" gap={4} style={{ minWidth: 0 }}>
-            <Link as={RouterLink} to={`/camadas/${LAYER_SLUG[finding.layer]}`}>
-              {t('finding.where.layer', { n: position, layer: t(`layer.${finding.layer}`) })}
-            </Link>
-            <Text textStyle="small">
-              {t('finding.where.detector', {
-                id: finding.detectorId,
-                title: detectorTitle(finding.detectorId, catalog.find((d) => d.id === finding.detectorId)?.title ?? ''),
-              })}
-            </Text>
+      {/* Toda a classificação do achado num lugar só: cenário, camada, detector, penalidade. */}
+      <Section title={t('finding.classification')}>
+        <Flex flexDirection="column" gap={4}>
+          {pillar && (
             <Flex gap={8} alignItems="center" flexWrap="wrap">
-              {pillar && (
-                <Chip color="neutral" size="condensed">
-                  {t(`pillar.${pillar}`)}
-                </Chip>
-              )}
-              <Text textStyle="small" style={{ color: Colors.Text.Neutral.Subdued }}>
-                {t('finding.penalty', { value: intl.formatNumber(finding.penalty, { maximumFractionDigits: 2 }) })}
+              <Text style={{ fontWeight: 500 }}>
+                {t('finding.scenario', { n: PILLARS.indexOf(pillar) + 1, title: t(SCENARIO_TEXT[pillar].title) })}
               </Text>
+              <Chip color="neutral" size="condensed">
+                {t(`pillar.${pillar}`)}
+              </Chip>
             </Flex>
-          </Flex>
+          )}
+          <Text textStyle="small">
+            {t('finding.layer')}: {t(`layer.${finding.layer}`)}
+          </Text>
+          <Text textStyle="small">
+            {t('finding.detector')}: {finding.detectorId} ·{' '}
+            {detectorTitle(finding.detectorId, catalog.find((d) => d.id === finding.detectorId)?.title ?? '')}
+          </Text>
+          <Text textStyle="small" style={{ color: Colors.Text.Neutral.Subdued }}>
+            {t('finding.penalty', { value: intl.formatNumber(finding.penalty, { maximumFractionDigits: 2 }) })}
+          </Text>
         </Flex>
       </Section>
 

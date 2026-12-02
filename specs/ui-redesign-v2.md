@@ -1,6 +1,6 @@
 # Spec — Redesign v2: a cebola como espinha da interface e da marca
 
-**Status:** ✅ decidido pela designer e implementado em `0.6.0` (2026-12-02). Itens de API (§11) continuam fora.
+**Status:** superada na tela pela v3 (`specs/ui-redesign-v3.md`, 0.7.0). Continua valendo para o ícone/marca (§10) e o vocabulário (§2.4).
 **Data:** 2026-12-02
 **App:** `BLOOM for Dynatrace`
 **Entra na versão:** `0.6.0`, bump `MINOR`. Muda a arquitetura de informação e a marca, sem scope novo e sem mudança no contrato das app functions. As rotas atuais continuam válidas.

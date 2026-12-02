@@ -1,11 +1,10 @@
 /**
  * Geometria da cebola — viewBox 48 (specs/ui-redesign-v2.md §9.2 e §10.4).
  * As 5 cascas compartilham a ponta (24,6) e a base (y 38,5) e diferem só na
- * escala x em torno de x=24. O ícone, a marca, o loader e o mapa da tela
- * usam estas mesmas fronteiras: o ícone é o mapa em miniatura.
+ * escala x em torno de x=24. Usada pela marca (ícone) e pelo loader de análise.
  */
 
-/** Fronteiras de largura IGUAL (escalas 1 · .8 · .6 · .4 · .2) — mapa e loader. */
+/** Fronteiras de largura IGUAL (escalas 1 · .8 · .6 · .4 · .2) — loader. */
 export const SHELLS = [
   'M24 6C24.5 9.75 26.7 12.6 30 13.5C36.9 15.32 41.5 20 41.5 26.5C41.5 33.94 34.5 38.5 24 38.5C13.5 38.5 6.5 33.94 6.5 26.5C6.5 20 11.1 15.32 18 13.5C21.3 12.6 23.5 9.75 24 6Z',
   'M24 6C24.4 9.75 26.16 12.6 28.8 13.5C34.32 15.32 38 20 38 26.5C38 33.94 32.4 38.5 24 38.5C15.6 38.5 10 33.94 10 26.5C10 20 13.68 15.32 19.2 13.5C21.84 12.6 23.6 9.75 24 6Z',
@@ -16,15 +15,6 @@ export const SHELLS = [
 
 /** Região da camada i (0 = externa … 4 = miolo): casca i menos casca i+1 (even-odd). */
 export const LAYER_REGIONS = SHELLS.map((s, i) => (i < SHELLS.length - 1 ? s + SHELLS[i + 1] : s));
-
-/** Centro do rótulo de cada camada no viewBox 48 (no crescente direito). */
-export const LABEL_CENTERS: Array<[number, number]> = [
-  [39.75, 26.5],
-  [36.25, 26.5],
-  [32.75, 26.5],
-  [29.25, 26.5],
-  [24, 26.5],
-];
 
 /** Marca: as mesmas fronteiras do app icon (escalas 1 · .78 · .6 · .38 · .2). */
 export const MARK_PATH =

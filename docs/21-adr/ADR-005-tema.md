@@ -1,5 +1,7 @@
 # ADR-005 — Tema BLOOM sobre o Strato sem quebrar o dark mode nativo
 
+> **Errata (0.7.0, 2026-12-02).** A cebola saiu da tela: o roxo de marca volta a ficar restrito ao ícone, à marca e ao loader.
+
 > **Errata (0.6.0, 2026-12-02).** O roxo de marca também preenche a cebola da tela (peça de marca e navegação); status continua em tokens Strato. Ver `specs/ui-redesign-v2.md` §9.3.
 
 > **Errata (0.5.1, 2026-12-02).** O app passa a ler o tema por `useCurrentTheme()` do Strato (antes seguia o tema do sistema operacional) e a usar os tokens de `@dynatrace/strato-design-tokens` para texto, borda e status. Os tokens BLOOM ficam restritos à cor de marca (ícone, mark e loader). Ver `specs/ui-redesign.md` §4.

@@ -195,25 +195,19 @@ Três casos em que o BLOOM avisa em vez de fingir precisão.
 
 ---
 
-## 8. Lendo as telas (a partir da 0.6.0)
+## 8. Lendo as telas (a partir da 0.7.0)
 
-**A cebola** (à esquerda, sempre visível) mostra as 5 camadas na ordem fixa, de fora para dentro.
+A tela **Hoje** conta a história do dia em **três cenários**, um por pilar do score, do que dói agora ao que vai doer com o tempo:
 
-| Na cebola | Na lista abaixo dela | Significado |
-|---|---|---|
-| Roxo mais forte | "27% da penalidade" | Maior participação na penalidade aberta: onde dói mais |
-| Número no círculo (vermelho se há crítico) | "3 achados", "1 crítico" | Achados abertos da camada |
-| Hachura e "?" | **Sem medição** | Nenhum detector da camada devolveu dados |
-| Contorno tracejado | "7 de 8 detectores mediram" | Cobertura parcial |
+| # | Cenário | Pergunta | Quando dói | Pilar |
+|---|---|---|---|---|
+| 1 | **Entrega** | O ambiente está entregando o que promete? | Agora | Confiabilidade |
+| 2 | **Capacidade** | Os recursos estão aguentando? | Em breve | Eficiência |
+| 3 | **Dívida** | O processo está acumulando pendências? | Com o tempo | Higiene |
 
-Selecione uma camada na cebola ou na lista para descascá-la. **Ambiente inteiro** volta à visão geral.
+Cada seção lê: pergunta → veredito de uma linha (achados abertos, críticos, quantos detectores mediram e quais não) → onde (contagem por camada) → achados → detectores (recolhidos). O selo **Mais impacto no score** marca o cenário que mais puxa o score para baixo. A ordem é fixa.
 
-**Vocabulário:**
-- Achado `UNKNOWN` → **Não reavaliado**: estava aberto e o detector não mediu agora. Não conta como resolvido.
-- Detector que não rodou → **Não mediu**, com o motivo: sem dados, falhou ou parcial.
-- **Sem medição** vale só para camada e pilar.
-
-**Hachurado nunca é "limpo".** "Mediu e não achou nada" e "não mediu" são coisas opostas.
+**Vocabulário:** achado `UNKNOWN` → **Não reavaliado**; detector que não rodou → **Não mediu**; **Sem medição** vale para pilar. "Não mediu" nunca é "tudo bem".
 
 ---
 

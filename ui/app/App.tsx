@@ -15,11 +15,11 @@
 
 import { AppHeader, PageLayout } from '@dynatrace/strato-components/layouts';
 import React, { useEffect } from 'react';
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { FindingDetails } from './components/FindingDetails';
 import { useT } from './i18n/I18n';
 import { History } from './pages/History';
-import { ScopePage } from './pages/ScopePage';
+import { TodayPage } from './pages/TodayPage';
 import { useScan } from './state/ScanContext';
 
 export const App = () => {
@@ -40,7 +40,7 @@ export const App = () => {
               key="today"
               as={NavLink}
               to="/"
-              isSelected={pathname === '/' || pathname.startsWith('/camadas')}
+              isSelected={pathname === '/'}
             >
               {t('nav.today')}
             </AppHeader.NavigationItem>
@@ -53,8 +53,9 @@ export const App = () => {
 
       <PageLayout.Content>
         <Routes>
-          <Route path="/" element={<ScopePage />} />
-          <Route path="/camadas/:slug" element={<ScopePage />} />
+          <Route path="/" element={<TodayPage />} />
+          {/* A visão por camada (0.6.x) virou faceta dos cenários. */}
+          <Route path="/camadas/*" element={<Navigate to="/" replace />} />
           <Route path="/historico" element={<History />} />
           {/* Compatibilidade com o link antigo. */}
           <Route path="/history" element={<History />} />

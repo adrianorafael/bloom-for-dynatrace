@@ -11,15 +11,14 @@
 import { useAppFunction } from '@dynatrace-sdk/react-hooks';
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import type { StatusFilter } from './selectors';
-import type { FindingRow, LastScanResponse, Pillar, Snapshot } from './types';
+import type { FindingRow, LastScanResponse, Snapshot } from './types';
 
-/** Lente da lista: persiste ao trocar de escopo (o usuário descasca com a mesma lente). */
+/** Lente única das três seções de cenário (status + busca). */
 export interface ListFilters {
   status: StatusFilter;
-  pillar: Pillar | 'all';
   query: string;
 }
-export const DEFAULT_FILTERS: ListFilters = { status: 'open', pillar: 'all', query: '' };
+export const DEFAULT_FILTERS: ListFilters = { status: 'open', query: '' };
 
 interface ScanState {
   snapshot: Snapshot | null;

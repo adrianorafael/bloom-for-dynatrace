@@ -108,31 +108,25 @@ Every finding has a **stable fingerprint** that survives between scans even when
 
 ## Reading the screens
 
-The interface is in Portuguese when the user's Dynatrace language or regional format is Portuguese, and in English otherwise. It follows the platform theme (light or dark) and is built from Strato components. The only custom drawing is the onion map, because no Strato chart shows nested layers.
+The interface is in Portuguese when the user's Dynatrace language or regional format is Portuguese, and in English otherwise. It follows the platform theme (light or dark) and is built from Strato components.
 
-**The onion (left, always visible).** Five layers, always in the same order from the outside in: `User Experience` → `Applications` → `Data` → `Network` → `Infrastructure`.
+**Today tells the day's story in three scenarios**, one per score pillar, read top to bottom, from what hurts now to what will hurt over time:
 
-| On the onion | In the list below it | Meaning |
-|---|---|---|
-| Stronger purple | "27% of the penalty" | Bigger share of the open penalty: where it hurts most |
-| Number in a circle (red if critical) | "3 findings", "1 critical" | Open findings in the layer |
-| Hatching and "?" | **Not measured** | No detector in this layer returned data |
-| Dashed outline | "7 of 8 detectors measured" | Partial coverage |
-
-Select a layer on the onion or in the list to peel it. **Whole environment** goes back to the full view.
-
-**Whole environment (right)**
+| # | Scenario | Question | When it hurts | Pillar |
+|---|---|---|---|---|
+| 1 | **Delivery** | Is the environment delivering what it promises? | Now | Reliability |
+| 2 | **Capacity** | Are resources holding up? | Soon | Efficiency |
+| 3 | **Debt** | Is process debt piling up? | Over time | Hygiene |
 
 | Block | What it shows |
 |-------|---------------|
-| **Bloom Score** | The score, its change since the last analysis, and a confidence line when detectors did not measure. **Pillars** show how many findings and how much penalty pull each one down, with **show** to filter the list. **Since the last analysis** lists New · Resolved · Persisting · Not re-checked, and each one filters the list. |
-| **Priorities** | Findings filtered by status (with counts), pillar and search. Select a row to open the detail panel: evidence against the threshold, **where it sits in the onion** (layer, detector, pillar, penalty), the DQL that proves it, and a link to the native Dynatrace app. |
-
-**A layer (right)**: the layer's detectors, grouped as *with findings*, *did not measure* and *measured and found nothing*, plus the layer's findings. Use **← / →** to move to the neighboring layer.
+| **Summary** | The Bloom Score, its change, and a confidence line when detectors did not measure. The **route** shows the three scenarios with each pillar's value and open findings (click to jump). **Since the last analysis** lists New · Resolved · Persisting · Not re-checked, and each one filters the list. |
+| **Show** | One status filter (with counts) and one search box for all scenarios. |
+| **Each scenario** | Its question, the pillar value, a one-line verdict (open findings, critical, how many detectors measured and which did not), **where** (count per layer), its findings, and its detectors (collapsed). The scenario pulling the score down most is marked **Most score impact**. Select a finding to open the panel: evidence against the threshold, classification (scenario, layer, detector, penalty), the DQL that proves it, and a link to the native Dynatrace app. |
 
 **History** shows the score and its pillars over time. A scan where a pillar was not measured leaves a **gap** in the line, not a drop.
 
-> **Not measured is not clean.** A hatched layer means the app does not know. The screens always say so in words, not only with color or pattern.
+> **Not measured is not clean.** A scenario whose detectors did not measure says so in words. It never reads as "nothing to do".
 
 ---
 
@@ -299,9 +293,9 @@ bloom-for-dynatrace/
 ├── ui/
 │   └── app/
 │       ├── pages/
-│       │   ├── ScopePage.tsx  # Whole environment and each layer (one page, one scope)
+│       │   ├── TodayPage.tsx  # Summary + the three scenarios (Delivery → Capacity → Debt)
 │       │   └── History.tsx    # Score over time (TimeseriesChart) and table
-│       ├── components/        # OnionMap, LayersCard, ScoreCard, FindingsTable, LayerDetectors, FindingDetails, BloomMark
+│       ├── components/        # SummaryCard, FilterBar, ScenarioSection, FindingsTable, FindingDetails, BloomMark
 │       ├── i18n/              # pt-BR and en catalogs (react-intl)
 │       └── state/             # Scan state, list filters and pure selectors (with tests)
 ├── docs/
@@ -334,7 +328,7 @@ bloom-for-dynatrace/
 | Symptom | Cause & fix |
 |---------|-------------|
 | `Not saved to Grail` in footer | `storage:events:write` not granted. App state is still used. Grant the permission in your environment's IAM policy if you want Grail archival. |
-| `1 of 14 detectors reported data` | One or more detectors returned `NO_DATA` or `ERROR`. Open the hatched or dashed layer on the onion: its detector list shows which ones did not measure. |
+| `1 of 14 detectors reported data` | One or more detectors returned `NO_DATA` or `ERROR`. Each scenario's verdict lists the detectors that did not measure; open "Detectors in this scenario" for the details. |
 | Score jumped after first scan | First scan has no baseline, so delta is `null`. Compare from the second scan onward. |
 | D09 shows no SLOs | No SLOs configured in your environment, or `slo:slos:read` not granted. |
 | D10 shows no mobile data | No RUM mobile data in the window. The detector requires ≥ 30 samples per view. |

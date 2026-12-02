@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { detectorsOf, isRebuilt, layerViews, matchesStatus, pillarViews, statusCounts } from './selectors';
+import { detectorsOf, detectorsOfPillar, isRebuilt, layerViews, matchesStatus, pillarViews, scenarioViews, statusCounts } from './selectors';
 import type { CatalogEntry, FindingRow, LayerName, Snapshot } from './types';
 
 const f = (id: string, layer: LayerName, status: FindingRow['status'], penalty: number, extra: Partial<FindingRow> = {}): FindingRow => ({
@@ -102,6 +102,33 @@ describe('detectorsOf', () => {
   it('groups by result: with findings, did not measure, clean', () => {
     const g = detectorsOf(base(), 'Applications');
     expect(g.withFindings.map((d) => d.id)).toEqual(['D03']);
+    expect(g.blind.map((d) => d.id)).toEqual(['D08']);
+    expect(g.clean.map((d) => d.id)).toEqual(['D07']);
+  });
+});
+
+describe('scenarioViews', () => {
+  it('follows the fixed pillar order and never drops a finding', () => {
+    const s = base();
+    s.findings.push(f('orphan', 'Data', 'NEW', 1, { detectorId: 'D99' }));
+    const v = scenarioViews(s);
+    expect(v.map((x) => x.pillar)).toEqual(['reliability', 'efficiency', 'hygiene', null]);
+    expect(v.reduce((a, x) => a + x.rows.length, 0)).toBe(s.findings.length);
+  });
+  it('flags the scenario with most open penalty and reports coverage', () => {
+    // Empate (4 × 4): fica com o primeiro na ordem fixa.
+    let v = Object.fromEntries(scenarioViews(base()).map((x) => [String(x.pillar), x]));
+    expect(v.reliability.mostImpact).toBe(true);
+    expect(v.efficiency.mostImpact).toBe(false);
+    const s = base();
+    s.findings[2] = { ...s.findings[2], penalty: 9 };
+    v = Object.fromEntries(scenarioViews(s).map((x) => [String(x.pillar), x]));
+    expect(v.efficiency.mostImpact).toBe(true);
+    expect(v.hygiene.blindIds).toEqual(['D08']);
+    expect(v.reliability.byLayer).toEqual([{ layer: 'Applications', count: 2 }]);
+  });
+  it('groups detectors of a pillar by result', () => {
+    const g = detectorsOfPillar(base(), 'hygiene');
     expect(g.blind.map((d) => d.id)).toEqual(['D08']);
     expect(g.clean.map((d) => d.id)).toEqual(['D07']);
   });

@@ -138,3 +138,70 @@ export function detectorsOf(s: Snapshot, layer: LayerName): DetectorGroups {
     clean: rows.filter((d) => d.health === 'OK' && d.open === 0),
   };
 }
+
+/* ── v3: pilares como sequência de cenários (specs/ui-redesign-v3.md) ── */
+
+export interface ScenarioView {
+  /** null = "Sem cenário": achados sem pilar conhecido (nunca somem). */
+  pillar: Pillar | null;
+  /** 1..3 na ordem fixa de PILLARS; 0 para "Sem cenário". */
+  step: number;
+  value: number | null;
+  /** Todos os achados do cenário, qualquer status. */
+  rows: FindingRow[];
+  open: number;
+  criticals: number;
+  penalty: number;
+  healthy: number;
+  total: number;
+  blindIds: string[];
+  /** Contagem de achados abertos por camada, na ordem fixa de fora para dentro. */
+  byLayer: Array<{ layer: LayerName; count: number }>;
+  /** O cenário que mais puxa o score para baixo (maior penalidade aberta). */
+  mostImpact: boolean;
+}
+
+export function scenarioViews(s: Snapshot): ScenarioView[] {
+  const catalog = s.catalog ?? [];
+  const build = (pillar: Pillar | null, step: number, rows: FindingRow[]): ScenarioView => {
+    const open = rows.filter(isOpen);
+    const dets = pillar ? catalog.filter((d) => d.pillar === pillar) : [];
+    return {
+      pillar,
+      step,
+      value: pillar ? s.score[pillar] : null,
+      rows,
+      open: open.length,
+      criticals: open.filter((f) => f.severity === 'critical').length,
+      penalty: open.reduce((a, f) => a + f.penalty, 0),
+      healthy: dets.filter((d) => d.health === 'OK').length,
+      total: dets.length,
+      blindIds: dets.filter((d) => d.health !== 'OK').map((d) => d.id),
+      byLayer: LAYER_ORDER.map((layer) => ({ layer, count: open.filter((f) => f.layer === layer).length })).filter(
+        (x) => x.count > 0,
+      ),
+      mostImpact: false,
+    };
+  };
+  const views = PILLARS.map((p, i) => build(p, i + 1, s.findings.filter((f) => pillarOf(f, catalog) === p)));
+  const orphans = s.findings.filter((f) => !pillarOf(f, catalog));
+  if (orphans.length > 0) views.push(build(null, 0, orphans));
+  const top = views.reduce<ScenarioView | null>((m, v) => (v.penalty > 0 && (!m || v.penalty > m.penalty) ? v : m), null);
+  if (top) top.mostImpact = true;
+  return views;
+}
+
+export function detectorsOfPillar(s: Snapshot, pillar: Pillar): DetectorGroups {
+  const open = s.findings.filter(isOpen);
+  const rows = (s.catalog ?? [])
+    .filter((d) => d.pillar === pillar)
+    .map((d) => {
+      const mine = open.filter((f) => f.detectorId === d.id);
+      return { ...d, open: mine.length, penalty: mine.reduce((a, f) => a + f.penalty, 0) };
+    });
+  return {
+    withFindings: rows.filter((d) => d.health === 'OK' && d.open > 0).sort((a, b) => b.penalty - a.penalty),
+    blind: rows.filter((d) => d.health !== 'OK'),
+    clean: rows.filter((d) => d.health === 'OK' && d.open === 0),
+  };
+}

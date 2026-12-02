@@ -9,6 +9,24 @@ the person running the app.
 The version here must match `app.config.json` → `app.version`, which is the single source
 of truth.
 
+## [0.7.0] - 2026-12-02
+
+### Changed
+- **The home screen tells the day's story in three scenarios, one per score pillar**, read top to bottom, from what hurts now to what will hurt over time:
+  1. **Delivery** (Reliability): is the environment delivering what it promises? *Hurts now.*
+  2. **Capacity** (Efficiency): are resources holding up? *Will hurt soon.*
+  3. **Debt** (Hygiene): is process debt piling up? *Will hurt over time.*
+  Each scenario section reads: question → one-line verdict (open findings, critical, detector coverage and which did not measure) → where (count per layer) → its findings → its detectors (collapsed). The scenario pulling the score down most is marked **Most score impact**.
+- The summary card shows the score, a **route** with the three scenarios (click to jump), and the changes since the last analysis.
+- One status filter (with counts) and one search box apply to all three scenarios.
+- The finding panel shows a **Classification** block: scenario, pillar, layer, detector and penalty.
+- Only the presentation changed. Which detector feeds which pillar (and therefore the Bloom Score) is unchanged.
+
+### Removed
+- The onion map inside the app, the layer pages (`/camadas/*` now redirects to the home screen), and the pillar filter. **The onion stays as the app icon**, in the header, in the empty state and in the small analysis loader.
+
+No scope changes. No change to cost per scan. No change to the persisted data format.
+
 ## [0.6.1] - 2026-12-02
 
 ### Fixed
