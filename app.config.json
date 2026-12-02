@@ -3,9 +3,10 @@
   "environmentUrl": "https://YOUR-ENVIRONMENT.apps.dynatrace.com/",
   "app": {
     "name": "BLOOM",
-    "version": "0.4.0",
+    "version": "0.5.1",
     "description": "Continuous Optimization — what to prioritize today in this environment",
     "id": "my.bloom",
+    "icon": "./ui/assets/bloom-icon.svg",
     "scopes": [
       { "name": "storage:events:read", "comment": "D01/D02/D05 davis problems, D08 system events" },
       { "name": "storage:logs:read", "comment": "D03 error logs" },

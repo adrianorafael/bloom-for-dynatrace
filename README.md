@@ -106,20 +106,28 @@ Every finding has a **stable fingerprint** that survives between scans even when
 
 ---
 
-## Reading the Layer View
+## Reading the screens
 
-Five layers, always in the same order:
-`User Experience` → `Applications` → `Data` → `Network` → `Infrastructure`
+The interface follows the user's Dynatrace language (Portuguese or English) and the platform theme (light or dark). It is built only from Strato components.
 
-| Element | What it shows |
-|---------|---------------|
-| **Bar** | The layer's share of total penalty — where it hurts most |
-| **`8/8 probes`** | Detectors in the layer that reported data |
-| **`9 P1` badge** | Count of critical findings |
-| **`OK` badge** | Measured and found nothing |
-| **`no data` + dashed border** | **Did not measure** |
+**Today** answers *"what should I prioritize, and how much can I trust it?"*, top to bottom:
 
-> The distinction between solid and dashed borders is the most important signal on the screen. Solid + empty = "measured and clean." Dashed = "don't know." They are opposites.
+| Block | What it shows |
+|-------|---------------|
+| **Title bar** | When the last scan ran and how many detectors measured. **Run analysis** shows the expected Grail cost in its tooltip. |
+| **Warnings** | Detectors that could not measure, first-run baseline, data older than 24 h, scan failures with a **Try again** action |
+| **Bloom Score** | Gauge (0–100), change since the last analysis, and one bar per pillar. A pillar with no data reads **Not measured**, never 0. |
+| **Since the last scan** | New · Resolved · Persisting · **Not measured**. The last one is why blindness never reads as improvement. |
+| **Priorities** | Every open finding, sorted by score penalty, with search, severity and "New only" filters. Select a row to open the **detail panel**: evidence against the threshold, the DQL that proves the finding (with copy), and a link to the native Dynatrace app. |
+| **Where it hurts** | Each layer's share of the total penalty, with links to the layer page |
+| **Coverage** | Each detector's state: Measured · Partial · No data · Failed |
+| **Scan details** | Collapsed: scan ID, duration, data scanned, persistence and baseline |
+
+**Layer page** (`User Experience` → `Applications` → `Data` → `Network` → `Infrastructure`) lists the layer's detectors with their measurement state and the layer's findings.
+
+**History** shows the score and its three pillars over time. A scan where a pillar was not measured leaves a **gap** in the line, not a drop. A sortable table holds the exact values.
+
+> **Not measured is not clean.** "Measured and found nothing" and "did not measure" are opposites. The screens always say which one in words, not only with color or border style.
 
 ---
 
@@ -286,16 +294,12 @@ bloom-for-dynatrace/
 ├── ui/
 │   └── app/
 │       ├── pages/
-│       │   ├── Dashboard.tsx # Main view: score, delta cards, layer view
-│       │   └── History.tsx   # Score history chart and table
-│       ├── components/
-│       │   ├── ScoreGauge.tsx
-│       │   ├── LayerView.tsx
-│       │   ├── BloomLoader.tsx
-│       │   ├── FilterBar.tsx
-│       │   └── icons.tsx
-│       └── theme/
-│           └── bloom-tokens.ts
+│       │   ├── Today.tsx      # Score, changes, priorities, where it hurts, coverage
+│       │   ├── LayerPage.tsx  # One layer: detectors and findings
+│       │   └── History.tsx    # Score over time (TimeseriesChart) and table
+│       ├── components/        # Strato-based blocks + FindingDetails panel + BloomMark
+│       ├── i18n/              # pt-BR and en catalogs (react-intl)
+│       └── state/             # Scan state shared by pages and the detail panel
 ├── docs/
 │   ├── 10-prd.md             # Product requirements
 │   ├── 20-architecture.md    # Architecture and stack decisions
@@ -326,7 +330,7 @@ bloom-for-dynatrace/
 | Symptom | Cause & fix |
 |---------|-------------|
 | `Not saved to Grail` in footer | `storage:events:write` not granted. App state is still used. Grant the permission in your environment's IAM policy if you want Grail archival. |
-| `1 of 14 detectors reported data` | One or more detectors returned `NO_DATA` or `ERROR`. Check the Layer View for dashed borders — those layers have no data. |
+| `1 of 14 detectors reported data` | One or more detectors returned `NO_DATA` or `ERROR`. Open **Coverage** on the Today screen to see which detectors had no data or failed. |
 | Score jumped after first scan | First scan has no baseline, so delta is `null`. Compare from the second scan onward. |
 | D09 shows no SLOs | No SLOs configured in your environment, or `slo:slos:read` not granted. |
 | D10 shows no mobile data | No RUM mobile data in the window. The detector requires ≥ 30 samples per view. |

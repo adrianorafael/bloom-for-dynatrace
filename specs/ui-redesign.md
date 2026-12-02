@@ -1,6 +1,7 @@
 # Spec — Redesign da interface e da marca do BLOOM
 
-**Status:** ⛔ aguardando aprovação
+**Status:** ✅ implementado em `0.5.1` (2026-12-02) — escopo só de UI, sem mudança de API.
+**Decisões tomadas na implementação:** Q1 `AppHeader` adotado · Q2/Q3/Q4/Q8 adiados (exigem mudança de API; a UI usa progresso indeterminado, erro genérico com a mensagem real e o `deeplink` como link externo) · Q5 marca sólida adotada (teste de leitura com usuários continua pendente) · Q6 não se aplica (não há seletor no código) · Q7 segue `getLanguage()`, pt-BR e en, fallback en · Q9 (a)(b)(c) adotados.
 **Data:** 2026-12-02
 **App:** `BLOOM for Dynatrace`
 **Entra na versão:** `0.5.0`, bump `MINOR`. É mudança visível de UI e de marca, sem scope novo e sem quebra de contrato de dados. Se o item Q3 (discriminar "sem permissão" na app function) for aprovado e mudar o shape da resposta, o bump continua `MINOR`, porque o campo é aditivo.
@@ -34,7 +35,7 @@ Fazer o SRE sair da tela, em menos de 1 minuto, sabendo **as 3 coisas que vai at
 
 **Nenhuma query nova, nenhum scope novo.** As telas consomem só o que as app functions já devolvem: `get-last-scan`, `run-scan` e `get-history` (tipos em `ui/app/pages/Dashboard.tsx:29-55`, `ui/app/pages/History.tsx:18-43` e `api/core/types.ts:28-45`).
 
-**Achado relevante:** o `Finding` da API já carrega `evidenceDql`, `deeplink`, `firstSeen`, `lastSeen`, `ageHours` e `entity.type` (`api/core/types.ts:28-45`). O tipo `FindingRow` da UI descarta esses campos (`ui/app/components/LayerView.tsx:62-73`). O painel de detalhe (§5.3) só precisa **parar de jogar fora** o que já chega.
+**Achado relevante:** o `Finding` da API já carrega `evidenceDql`, `deeplink`, `firstSeen`, `lastSeen`, `ageHours` e `entity.type` (`api/core/types.ts:28-45`). O cache no app state guarda os objetos `Finding` completos, só cortados para o top 300 por penalidade (`api/core/persistence.ts:218-224`), e o baseline lido é `Finding[]` (`:238-242`). O tipo `FindingRow` da UI descarta esses campos (`ui/app/components/LayerView.tsx:62-73`). O painel de detalhe (§5.3) só precisa **parar de jogar fora** o que já chega. ⚠️ Verificado por leitura de código, não por inspeção de uma resposta real. A decomposição S×W×A×I da penalidade **não** está no `Finding` (só `penalty`); mostrá-la exigiria campo novo (Q8).
 
 | Verificação | Resultado |
 |---|---|
@@ -55,7 +56,7 @@ Nove achados da auditoria, por gravidade:
 2. **Os achados ficam escondidos atrás de acordeões recolhidos.** As 5 camadas começam fechadas (`Dashboard.tsx:223-225`), então a lista "Oportunidades" do PRD (§3, passo 5) **não aparece na primeira dobra**. A pergunta do produto, "o que priorizar hoje?", exige 5 cliques para ser respondida.
 3. **Erro de scan é engolido.** `runScan` usa `try/finally` sem `catch` e sem checar `res.ok` (`Dashboard.tsx:239-248`). Uma falha vira uma promise rejeitada em silêncio, a tela volta ao estado anterior e o usuário não fica sabendo de nada (Nielsen #9).
 4. **Contraste reprovado no modo claro.** Verde, âmbar e coral do BLOOM usados como **texto** ficam em 2,14:1, 1,77:1 e 2,99:1 sobre branco (§8.1). O ux-spec §6 e o ADR-005 afirmam "AA verificado", e isso não se sustenta.
-5. **O tema segue o sistema operacional, não o Dynatrace.** `useBloomTheme` lê `getTheme()` uma vez e só ressincroniza quando a *media query do SO* muda (`ui/app/theme/bloom-tokens.ts:124-133`). Se o usuário troca o tema no Dynatrace, o BLOOM não acompanha. O Strato 3.10 tem `useCurrentTheme()` (`strato-components/core/hooks/useCurrentTheme.d.ts`), e os tokens Strato já são `var(--dt-colors-…)`, que trocam sozinhos. **Isso resolve o ADR-005 sem código de sincronização.**
+5. **O tema segue o sistema operacional, não o Dynatrace** (inferido da leitura do código; não observado em tenant). `useBloomTheme` lê `getTheme()` uma vez e só ressincroniza quando a *media query do SO* muda (`ui/app/theme/bloom-tokens.ts:124-133`). Se o usuário troca o tema no Dynatrace, o BLOOM não acompanha. O Strato 3.10 tem `useCurrentTheme()` (`strato-components/core/hooks/useCurrentTheme.d.ts`), e os tokens Strato já são `var(--dt-colors-…)`, que trocam sozinhos. **Isso resolve o ADR-005 sem código de sincronização.**
 6. **`Page` está deprecado.** `App.tsx:15` usa `Page`, e o `.d.ts` marca `@deprecated … use PageLayout instead` (`strato-components/layouts/page/Page.d.ts:8-9,22-23`).
 7. **Vocabulário inconsistente:** finding / opportunity / bottleneck / probe / detector / P1 / blind, em inglês, num app cujos documentos são em pt-BR. O `react-intl` está nas dependências (`package.json`), mas não é usado em nenhum arquivo de `ui/`.
 8. **UNKNOWN é invisível.** O PRD UC-03 exige `resolved/new/persisting/unknown` visíveis e somando o total, mas `unknown` só aparece no rodapé de 11 px (`Dashboard.tsx:450-455`).
@@ -239,7 +240,7 @@ Todos os imports usam o subpath, nunca a raiz. Coluna `.d.ts`: caminho sob `node
 | Elemento | Componente + props | Prova (`.d.ts`) |
 |---|---|---|
 | Raiz | `AppRoot` (já usado) | `core/index.d.ts` → `export { AppRoot …}` |
-| Layout | `PageLayout`, `PageLayout.Header`, `PageLayout.Content`, `PageLayout.Details` (`layout`, `defaultLayout`, `onLayoutChange`, `minWidth`, `maxWidth`, `defaultWidth`) | `layouts/page-layout/PageLayout.d.ts:10-21`; `details-layout/slots.d.ts:14-46` |
+| Layout | `PageLayout`, `PageLayout.Header`, `PageLayout.Content`, `PageLayout.Details` (`layout`, `defaultLayout`, `onLayoutChange`, `minWidth`, `maxWidth`, `defaultWidth`) | `layouts/page-layout/PageLayout.d.ts:15-27`; `details-layout/slots.d.ts:14-46` |
 | Cabeçalho do app (Q1) | `AppHeader`, `AppHeader.Logo`, `AppHeader.AppIcon` (`src?`, `alt?`), `AppHeader.Navigation`, `AppHeader.NavigationItem` (`href`, `isSelected`), `AppHeader.ActionItems` | `layouts/app-header/AppHeader.d.ts:28-38`; `app-icon/AppIcon.d.ts`; `Navigation.d.ts:20-22` |
 | Tema | `useCurrentTheme(): 'light' \| 'dark'` | `core/hooks/useCurrentTheme.d.ts` |
 | Idioma | `getLanguage(): string` | `@dynatrace-sdk/user-preferences/types/packages/platform/user-preferences/src/lib/get-language.d.ts:13` |
@@ -249,7 +250,7 @@ Todos os imports usam o subpath, nunca a raiz. Coluna `.d.ts`: caminho sob `node
 
 | Elemento | Componente + props | Prova |
 |---|---|---|
-| Título | `TitleBar`, `TitleBar.Title`, `TitleBar.Subtitle`, `TitleBar.Action`, `TitleBar.Prefix` | `layouts/title-bar/TitleBar.d.ts:6-15` |
+| Título | `TitleBar`, `TitleBar.Title`, `TitleBar.Subtitle`, `TitleBar.Action`, `TitleBar.Prefix` | `layouts/title-bar/TitleBar.d.ts:15-28` |
 | Rodar análise | `Button variant="accent" loading={scanning}` + `Button.Prefix` → `PlayIcon` | `buttons/button/Button.d.ts:24,60,86`; `strato-icons/index.d.ts:286` |
 | Frescura | `Tooltip text=…` sobre o subtítulo | `overlays/tooltip/tooltip.types.d.ts:12,49` |
 | Banners | `MessageContainer variant="warning\|critical\|neutral\|primary"`, `.Title`, `.Description`, `.Actions`, `onDismiss` | `content/message-container/MessageContainer.types.d.ts:14,16`; `MessageContainer.d.ts:7-10` |
@@ -260,7 +261,7 @@ Todos os imports usam o subpath, nunca a raiz. Coluna `.d.ts`: caminho sob `node
 | Pilares | `MeterBarChart value={n} min={0} max={100} name formatter` | `charts/meter-bar/single-meter-bar/types/meter-bar-chart.d.ts:44,49,72,76,106` |
 | Desde o último scan | `SingleValueGrid` (4 valores) | `charts/single-value-grid/SingleValueGrid.d.ts` (slots `Value`, `Trend`) — ❓ a prop `data` ainda não foi lida; confirmar antes do build |
 | Cobertura | `HealthIndicator status="ideal\|warning\|critical\|neutral"` + `HealthIndicator.Label` | `content/health-indicator/health-indicator-types.d.ts:18,24`; `HealthIndicator.d.ts:7-8` |
-| Lista | `DataTable data columns sortable interactiveRows onActiveRowChange variant={{rowDensity}}`, `DataTable.Toolbar`, `DataTable.EmptyState` | `tables/DataTable/public.api.d.ts:108,112,280,285`; `features/RowInteractivity/row-interactivity-types.d.ts:4-36`; `features/VisualVariants/visual-variants-types.d.ts:29`; `DataTable.d.ts:23,26` |
+| Lista | `DataTable data columns sortable interactiveRows onActiveRowChange variant={{rowDensity}}`, `DataTable.Toolbar`, `DataTable.EmptyState` | `tables/DataTable/public.api.d.ts:108,112,280,285`; `features/RowInteractivity/row-interactivity-types.d.ts:18,36,45`; `features/VisualVariants/visual-variants-types.d.ts:29`; `DataTable.d.ts:23,26` |
 | Severidade / status | `Chip color="critical\|warning\|neutral\|primary" size="condensed"` | `content/chip/types/chip.d.ts:23,28,38` |
 | Busca | `SearchInput value onChange placeholder` | `forms/search-input/SearchInput.d.ts:15`; `core/types/form-control-props.d.ts:36,57` |
 | Severidade (filtro) | `ToggleButtonGroup value onChange` + `ToggleButtonGroup.Item` | `forms/toggle-button-group/ToggleButtonGroup.d.ts:15,39` |
@@ -287,7 +288,7 @@ Todos os imports usam o subpath, nunca a raiz. Coluna `.d.ts`: caminho sob `node
 
 | Elemento | Componente | Prova |
 |---|---|---|
-| Migalha | `Breadcrumbs` em `TitleBar.Navigation` | `navigation/index.d.ts:3`; `layouts/title-bar/TitleBar.d.ts:13` |
+| Migalha | `Breadcrumbs` em `TitleBar.Navigation` | `navigation/index.d.ts:3`; `layouts/title-bar/TitleBar.d.ts:26` |
 | Detectores | `Accordion.Section` por detector, rótulo `D03 · Erros recorrentes em logs` + `HealthIndicator` | acima |
 | Achados | `DataTable` (as mesmas colunas de "Prioridades", sem a coluna Camada) | acima |
 | Detector cego | `EmptyState size="small"` + `EmptyState.VisualPreset context="generic" type="something-missing"` | `content/empty-state/types/empty-state-types.d.ts:15,24,28` |
@@ -417,7 +418,7 @@ Regra de movimento: a revelação das camadas com 60 ms de defasagem e a contage
 
 | Item | Hoje | Proposta |
 |---|---|---|
-| Foco visível | Só o input tem anel (`FilterBar.tsx:43-47`, manual). Botões das camadas e das linhas não têm `:focus-visible` | Componentes Strato trazem `useFocusRing` (`core/index.d.ts`). Nada de foco à mão |
+| Foco visível | Só o input tem anel (`FilterBar.tsx:37,52,55`, manual). Botões das camadas e das linhas não têm `:focus-visible` | Componentes Strato trazem `useFocusRing` (`core/index.d.ts`). Nada de foco à mão |
 | Alvo de toque (W 2.5.8, 24×24) | Filtros com 12 px de fonte e padding 8 (cerca de 28 px, ok). A linha da camada está ok | Strato garante. Revisar os chips clicáveis |
 | Lista navegável (ux-spec §6) | `<ul>` de `<button>` sem ação | `DataTable interactiveRows`: setas, `Enter` abre o detalhe, `Esc` fecha. ❓ confirmar `Esc` no `PageLayout.Details` |
 | Gauge | `aria-label` em inglês (`ScoreGauge.tsx:152`) | Texto do `aria-label` via i18n (§6.3) |
@@ -438,8 +439,9 @@ A marca atual são 2 anéis em traço de 1,9u, mais o ponto do filamento (`Bloom
 
 Arquivos: `ui/assets/bloom-icon.svg` (app, 48×48) e `ui/assets/bloom-mark-mono.svg` (16×16, `currentColor`).
 
+- ⚠️ **Leitura não testada com usuários.** O que está verificado é a legibilidade em pixels. Nos renders, a forma também pode ser lida como gota, chama ou pin de mapa. Validar com 5–8 usuários do público (Q5).
 - **Mesma geometria-mãe.** O path do bulbo e a origem de escala `(24, 31)` são exatamente os do design system. É evolução, não troca.
-- **Traço → massa.** A camada externa vira uma **faixa sólida** (bulbo 1,0 menos bulbo 0,62, por *even-odd*) e o centro vira um **núcleo redondo** sólido (r = 5,2u). Lê como **"camadas → o que importa no centro"**, que é a promessa do produto (priorizar), e não como cebola.
+- **Traço → massa.** A camada externa vira uma **faixa sólida** (bulbo 1,0 menos bulbo 0,62, por *even-odd*) e o centro vira um **núcleo redondo** sólido (r = 5,2u). A *intenção* é ler como **"camadas → o que importa no centro"**, que é a promessa do produto (priorizar), e não como cebola.
 - **Funciona em 16 px sem regra de colapso.** Em 16 px a faixa externa tem cerca de 1,6 px no mono e cerca de 1 px dentro do tile, e o núcleo tem cerca de 3 px. Verificado em render real (Chrome headless) em 12/16/24/32/48/128 px, sobre os shells claro `#f2f2f5`, escuro `#141419` e branco.
 - **App icon:** tile `#7C5CFC` com raio 11/48 e marca branca a 90 %. O SVG é carregado como imagem pelo launcher e pelo `AppHeader.AppIcon` (prop `src`, `AppIcon.d.ts`), então `currentColor` e variáveis CSS **não** chegam lá. Daí cores explícitas e um tile que passa ≥ 3:1 nos dois shells (§8.1).
 - **Mono:** `fill="currentColor"`, sem tile, `aria-hidden`. Para uso inline ≤ 16 px (header, chips, favicon). Funciona em roxo, tinta ou branco, uma cor por vez.
@@ -454,7 +456,8 @@ Arquivos: `ui/assets/bloom-icon.svg` (app, 48×48) e `ui/assets/bloom-mark-mono.
 
 - Schema: `node_modules/dt-app/lib/src/app.config.schema.json:1021-1025`: `"icon": { "type": "string", "description": "Path to the app icon, can either be a .svg (recommended) or .png file. An icon will be auto-generated if no icon path is set.", "format": "relative-path" }`.
 - Validação de `relative-path`: aceita qualquer caminho **não absoluto** (`validate: r => !isAbsolute(r)`, `dt-app/lib/src/bin.js`, minificado).
-- Resolução (`bin.js`, função minificada `Bf`): `if (config.app.icon) return join(config.root, config.app.icon)`. Sem `icon`, procura `icon.svg` ou `icon.png` **na raiz do projeto**. Se existirem os dois, dá erro. Se não houver nenhum, **gera um ícone automático** com as 2 primeiras letras do nome ("BL"), e é isso que o BLOOM mostra hoje no launcher, porque o `app.config.json` não tem `icon`. Extensão diferente de `.svg`/`.png` dá erro, assim como arquivo inexistente.
+- Resolução (`bin.js`, função minificada `Bf`): `if (config.app.icon) return join(config.root, config.app.icon)`. Sem `icon`, procura `icon.svg` ou `icon.png` **na raiz do projeto**. Se existirem os dois, dá erro. Se não houver nenhum, **gera um ícone automático** com as 2 primeiras letras do nome ("BL"), e é isso que o BLOOM deve mostrar hoje no launcher (inferido do código; não observado no launcher), porque o `app.config.json` não tem `icon`. Extensão diferente de `.svg`/`.png` dá erro, assim como arquivo inexistente.
+- O mesmo schema existe localmente em `.dt-app/app.config.schema.json` (gerado pelo `dt-app`, ignorado no git), idêntico ao do pacote (`diff` sem diferenças), com `"icon"` na linha 1021. É ele que o `$schema` do `app.config.json` aponta.
 - `config.root` vem de `t.root ? t.root : process.cwd()`, ou seja, a raiz do projeto. ⚠️ **Lido do código minificado**, não de documentação.
 - A migração `dt-app/lib/src/migrations/0.144.0/index.js:2141-2143` move um `icon` de topo para `app.icon`, o que confirma que o lugar atual é dentro de `app`.
 
@@ -530,9 +533,11 @@ Sem mudança. Abrir o app continua lendo o app state (0 GB). Só "Rodar análise
 2. **Q2 — progresso por detector:** `run-scan` devolve um snapshot único no fim (`api/run-scan.function.ts`). Progresso real (ux-spec §4.3) exige streaming ou polling de estado. Até lá, a UI mostra `ProgressBar indeterminate` e **não finge** progresso.
 3. **Q3 — "sem permissão":** as app functions não distinguem 403 de outros erros. É preciso um campo aditivo (`error.kind = 'permission'`, mais o scope faltante) para desenhar esse estado com honestidade. Até lá, cai no estado de erro genérico com a mensagem real.
 4. **Q4 — deeplink:** a API devolve `deeplink` como URL completa. Para usar `openApp(appId, pageToken)` / `AppLink` (verificados), a API precisa devolver `{ appId, pageToken }`, ou a UI precisa parsear a URL (frágil).
-5. **Q5 — regra de marca:** aprovar o fim de "abaixo de 16 px colapsa para bulbo sólido" (§9.2) e a adoção da marca sólida.
+5. **Q5 — regra de marca:** aprovar o fim de "abaixo de 16 px colapsa para bulbo sólido" (§9.2) e a adoção da marca sólida. Antes de fechar, um teste rápido de leitura (5 s) com usuários, por causa do risco de a forma ser lida como gota, chama ou pin.
 6. **Q6 — seletor 24h/7d/30d** (ux-spec §4.1): as janelas são fixas por detector (`docs/50-guia-de-interpretacao.md` §5). Recomendo **remover** o seletor da spec em vez de exibir um controle que não muda nada (Nielsen #2).
 7. **Q7 — idiomas:** pt-BR como padrão ou seguir `getLanguage()` com fallback `en`?
+8. **Q8 — decomposição da penalidade:** mostrar S×W×A×I no detalhe do achado exige que a API exponha os fatores. Hoje só `penalty` chega.
+9. **Q9 — mudanças de regra do ux-spec que esta spec propõe e precisam de OK explícito do dono:** (a) roxo deixa de ser cor de **interação** e vira só **marca** (§4); (b) saem a contagem de 900 ms do score e o stagger de 60/80 ms das camadas e linhas (§7); (c) o `BloomLoader` deixa de ser o loading de toda espera e fica só no scan, com `Skeleton` na carga inicial (§4, §7). As três contrariam o ux-spec §3 como está escrito.
 
 ---
 
@@ -542,11 +547,11 @@ Sem mudança. Abrir o app continua lendo o app state (0 GB). Só "Rodar análise
 |---|---|---|
 | Strato 3.10.0, tokens 1.5.2, icons 2.4.0 | `package.json` de cada pacote em `node_modules/@dynatrace/` | ✅ |
 | `Page` deprecado em favor de `PageLayout` | `strato-components/layouts/page/Page.d.ts:8-9,22-23` | ✅ |
-| `PageLayout` com `Header/Sidebar/Content/Details(+ControlBar)` | `layouts/page-layout/PageLayout.d.ts:10-21`; `layouts/index.d.ts:54` | ✅ |
+| `PageLayout` com `Header/Sidebar/Content/Details(+ControlBar)` | `layouts/page-layout/PageLayout.d.ts:15-27`; `layouts/index.d.ts:54` | ✅ |
 | `LayoutMode = 'split' \| 'overlay'` | `layouts/page-layout/details-layout/DetailsLayoutContext.d.ts:6` | ✅ |
 | `AppHeader` + `Logo/AppIcon/Navigation/NavigationItem/ActionItems` | `layouts/app-header/AppHeader.d.ts:10-38` | ✅ |
 | `AppIcon` aceita `src`, `alt`; sem `src` usa o ícone do registro | `layouts/app-header/app-icon/AppIcon.d.ts` | ✅ |
-| `TitleBar` com `Title/Subtitle/Suffix/Navigation/Prefix/Action` | `layouts/title-bar/TitleBar.d.ts:6-15` | ✅ |
+| `TitleBar` com `Title/Subtitle/Suffix/Navigation/Prefix/Action` | `layouts/title-bar/TitleBar.d.ts:15-28` | ✅ |
 | `Surface elevation 'flat'\|'raised'\|'floating'`, `color` | `layouts/surface/surface-types.d.ts:21,36` | ✅ |
 | `Button variant/color/size/loading`, `Prefix/Suffix` | `buttons/button/Button.d.ts:24,43,54,60,85-86` | ✅ |
 | `Heading level`, `Text textStyle` | `typography/heading/Heading.d.ts:17`; `typography/text/Text.d.ts:16` | ✅ |
@@ -565,7 +570,7 @@ Sem mudança. Abrir o app continua lendo o app state (0 GB). Só "Rodar análise
 | `Breadcrumbs`, `AppLink appId pageToken` | `navigation/index.d.ts:1-3`; `navigation/app-link/AppLink.d.ts:12-16` | ✅ |
 | `SearchInput`/`Switch`/`ToggleButtonGroup` são `FormControlProps` (`value`, `onChange`) | `forms/search-input/SearchInput.d.ts:15`; `forms/switch/Switch.d.ts:13`; `forms/toggle-button-group/ToggleButtonGroup.d.ts:15`; `core/types/form-control-props.d.ts:36,57,78` | ✅ |
 | `DataTable data/columns/sortable/variant/selectableRows` | `tables/DataTable/public.api.d.ts:60-112,280-291` | ✅ |
-| `interactiveRows`, `onActiveRowChange`, `activeRow` | `tables/DataTable/features/RowInteractivity/row-interactivity-types.d.ts:4-42` | ✅ |
+| `interactiveRows`, `onActiveRowChange`, `activeRow` | `tables/DataTable/features/RowInteractivity/row-interactivity-types.d.ts:18,36,45` | ✅ |
 | `rowDensity` em `variant` | `tables/DataTable/features/VisualVariants/visual-variants-types.d.ts:29` | ✅ |
 | `columnType` inclui `meterbar`, `sparkline` | `tables/DataTable/features/ColumnTypes/column-types-types.d.ts:11,211,214` | ✅ |
 | `DataTable.Pagination/EmptyState/Toolbar/DownloadData` | `tables/DataTable/DataTable.d.ts:17,23,26,44` | ✅ |
