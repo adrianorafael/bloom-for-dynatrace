@@ -10,7 +10,7 @@ import { TOP_N, build, failed, num, ok, str } from './kit';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // D04 — Consumo de infraestrutura acima de 90%
-// Real: HOST-FB604DBB42EF2259 → cpu 99,3% · disk 100%
+// Exemplo: HOST-0000000000000000 → cpu 99,3% · disk 100%
 // ─────────────────────────────────────────────────────────────────────────────
 export const D04_DQL = `timeseries { cpu = max(dt.host.cpu.usage, scalar:true), mem = max(dt.host.memory.usage, scalar:true), disk = max(dt.host.disk.used.percent, scalar:true) }, by: {dt.smartscape.host}, from: now()-24h
 | filter isNotNull(dt.smartscape.host)
@@ -81,7 +81,7 @@ export const D04: Detector = {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // D11 — Conexões de rede degradadas
-// Real: HOST-E23F68F812CB1329 → 54.046 erros de DNS em 162.163 queries (33%)
+// Exemplo: HOST-0000000000000000 → 54.046 erros de DNS em 162.163 queries (33%)
 //
 // PROXY DECLARADO: não existe métrica de retransmissão TCP nesta tenant. Usamos
 // pacotes descartados/erros de NIC e taxa de erro de DNS. Correlaciona com

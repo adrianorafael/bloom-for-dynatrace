@@ -210,7 +210,7 @@ npm install
 
 **2. Set your environment**
 
-Edit `app.config.json` and replace `<your-tenant-id>` with your Dynatrace tenant ID:
+Edit `app.config.json` and replace `YOUR-ENVIRONMENT` with your Dynatrace environment ID (copy it from your Dynatrace address bar):
 
 ```json
 {

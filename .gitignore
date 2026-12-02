@@ -44,3 +44,7 @@ Thumbs.db
 # app-settings plugin local files
 /settings/local-mock-data/secrets.json
 /settings/local-mock-data/persistence/
+
+# dt-app local auth cache and generated schema
+.dt-app/
+out/

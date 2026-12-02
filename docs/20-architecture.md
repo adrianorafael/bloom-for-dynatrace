@@ -8,7 +8,7 @@
 ## 1. Stack
 
 ```bash
-npx dt-app@latest create --environment-url https://<your-tenant-id>.apps.dynatrace.com
+npx dt-app@latest create --environment-url https://YOUR-ENVIRONMENT.apps.dynatrace.com
 ```
 
 | Camada | Pacote |

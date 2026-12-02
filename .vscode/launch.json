@@ -6,7 +6,7 @@
       "request": "launch",
       "type": "chrome",
       // Update this URL to match the environmentUrl in app.config.json
-      "url": "https://<your-tenant-id>.apps.dynatrace.com/ui/apps/local-dev-server/?locationAppIds=http%3A%2F%2Flocalhost%3A3000%2Fui%2Clocal-dev-server",
+      "url": "https://YOUR-ENVIRONMENT.apps.dynatrace.com/ui/apps/local-dev-server/?locationAppIds=http%3A%2F%2Flocalhost%3A3000%2Fui%2Clocal-dev-server",
       "pathMapping": {
         "/": "${workspaceFolder}",
         "localhost:3000/": "${workspaceFolder}",
