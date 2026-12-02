@@ -26,6 +26,8 @@ export const LAYER_SLUG: Record<LayerName, string> = {
 };
 
 export type Severity = 'critical' | 'high' | 'medium' | 'low';
+export type Pillar = 'reliability' | 'efficiency' | 'hygiene';
+export const PILLARS: Pillar[] = ['reliability', 'efficiency', 'hygiene'];
 export type FindingStatus = 'NEW' | 'PERSISTING' | 'RESOLVED' | 'UNKNOWN';
 export type DetectorHealth = 'OK' | 'NO_DATA' | 'PARTIAL' | 'ERROR';
 
@@ -41,7 +43,7 @@ export interface CatalogEntry {
   id: string;
   title: string;
   layer: LayerName;
-  pillar: string;
+  pillar: Pillar;
   health: DetectorHealth;
   findings: number;
 }
@@ -50,6 +52,8 @@ export interface FindingRow {
   fingerprint: string;
   detectorId: string;
   layer: LayerName;
+  /** A API manda (api/core/types.ts); opcional por snapshots antigos. */
+  pillar?: Pillar;
   severity: Severity;
   status: FindingStatus;
   title: string;

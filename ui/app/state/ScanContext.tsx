@@ -10,10 +10,22 @@
 
 import { useAppFunction } from '@dynatrace-sdk/react-hooks';
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import type { FindingRow, LastScanResponse, Snapshot } from './types';
+import type { StatusFilter } from './selectors';
+import type { FindingRow, LastScanResponse, Pillar, Snapshot } from './types';
+
+/** Lente da lista: persiste ao trocar de escopo (o usuário descasca com a mesma lente). */
+export interface ListFilters {
+  status: StatusFilter;
+  pillar: Pillar | 'all';
+  query: string;
+}
+export const DEFAULT_FILTERS: ListFilters = { status: 'open', pillar: 'all', query: '' };
 
 interface ScanState {
   snapshot: Snapshot | null;
+  source: LastScanResponse['source'] | 'fresh';
+  filters: ListFilters;
+  setFilters: (f: ListFilters) => void;
   isLoading: boolean;
   loadError: Error | null;
   reload: () => void;
@@ -32,6 +44,7 @@ export const ScanProvider = ({ children }: { children: React.ReactNode }) => {
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
   const [selected, setSelected] = useState<FindingRow | null>(null);
+  const [filters, setFilters] = useState<ListFilters>(DEFAULT_FILTERS);
 
   const { data, isLoading, error, refetch } = useAppFunction<LastScanResponse>({
     name: 'get-last-scan',
@@ -59,6 +72,9 @@ export const ScanProvider = ({ children }: { children: React.ReactNode }) => {
   const value = useMemo<ScanState>(
     () => ({
       snapshot: fresh ?? data?.snapshot ?? null,
+      source: fresh ? 'fresh' : (data?.source ?? 'none'),
+      filters,
+      setFilters,
       isLoading,
       loadError: (error as Error | null) ?? null,
       reload: () => void refetch(),
@@ -69,7 +85,7 @@ export const ScanProvider = ({ children }: { children: React.ReactNode }) => {
       selected,
       select: setSelected,
     }),
-    [fresh, data, isLoading, error, refetch, scanning, scanError, runScan, selected],
+    [fresh, data, isLoading, error, refetch, scanning, scanError, runScan, selected, filters],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

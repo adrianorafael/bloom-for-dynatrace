@@ -19,8 +19,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { FindingDetails } from './components/FindingDetails';
 import { useT } from './i18n/I18n';
 import { History } from './pages/History';
-import { LayerPage } from './pages/LayerPage';
-import { Today } from './pages/Today';
+import { ScopePage } from './pages/ScopePage';
 import { useScan } from './state/ScanContext';
 
 export const App = () => {
@@ -54,8 +53,8 @@ export const App = () => {
 
       <PageLayout.Content>
         <Routes>
-          <Route path="/" element={<Today />} />
-          <Route path="/camadas/:slug" element={<LayerPage />} />
+          <Route path="/" element={<ScopePage />} />
+          <Route path="/camadas/:slug" element={<ScopePage />} />
           <Route path="/historico" element={<History />} />
           {/* Compatibilidade com o link antigo. */}
           <Route path="/history" element={<History />} />
@@ -65,7 +64,7 @@ export const App = () => {
       <PageLayout.Details
         collapsed={!selected}
         onCollapsedChange={(c) => c && select(null)}
-        defaultWidth="34%"
+        defaultWidth="30%"
         minWidth={360}
       >
         {selected && <FindingDetails finding={selected} onClose={() => select(null)} />}

@@ -9,6 +9,27 @@ the person running the app.
 The version here must match `app.config.json` → `app.version`, which is the single source
 of truth.
 
+## [0.6.0] - 2026-12-02
+
+### Added
+- **The onion is now the home screen.** A persistent "Layers" card draws the 5 layers from the outside in (User experience → Applications → Data → Network → Infrastructure). Color shows each layer's share of the open penalty, hatching marks a layer that was not measured, and a dashed outline marks partial coverage. Select a layer on the onion or in the list below it to "peel" it.
+- **One page with a scope.** The whole environment and each layer share the same page: the onion stays on the left, and only the content on the right changes. "← / →" buttons move to the neighboring layer.
+- **Status filter with counts**: Open · New · Persisting · Resolved · Not re-checked. **Resolved and not re-checked findings can now be listed**; before, they were counted but could not be shown anywhere.
+- **Pillars explain the score.** Each pillar shows how many findings and how much penalty pull it down, with a "show" link that filters the list. A pillar filter and a Pillar column were added.
+- **Detectors in this layer**, grouped as *with findings*, *did not measure* and *measured and found nothing*.
+- **"Where it sits in the onion"** in the finding panel: layer, detector, pillar and penalty together, with a mini onion.
+- A notice when the result was rebuilt from Grail history and coverage is unknown.
+
+### Changed
+- **New app icon: a whole onion** whose 5 bands meet at the tip and the root, the same geometry as the map on screen. The scan loader now "peels" the onion from the outside in.
+- The score card has three groups: verdict + confidence, pillars, and changes since the last analysis. The permanent "detectors could not measure" banner moved next to the score, and the gauge became a number.
+- Vocabulary: a finding the detector did not re-check is **Not re-checked**; a detector that did not run is **Did not measure**; **Not measured** is used only for layers and pillars. "Scan" became "analysis" in the Portuguese text.
+
+### Removed
+- The "Where it hurts" ranking and the flat "Coverage" list. Both are now part of the onion and of each layer's detector list.
+
+No scope changes. No change to cost per scan. No change to the persisted data format.
+
 ## [0.5.2] - 2026-12-02
 
 ### Fixed

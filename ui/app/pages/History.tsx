@@ -17,7 +17,7 @@ import { Heading } from '@dynatrace/strato-components/typography';
 import React, { useMemo } from 'react';
 import { BloomMark } from '../components/BloomMark';
 import { useT } from '../i18n/I18n';
-import { PAGE_PADDING, RunButton } from './Today';
+import { PAGE_PADDING, RunButton } from '../components/ScanControls';
 
 interface HistoryEntry {
   scanId: string;

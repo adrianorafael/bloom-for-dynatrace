@@ -1,11 +1,11 @@
 {
   "name": "bloom",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "BLOOM — Continuous Optimization for Dynatrace",
   "scripts": {
     "build": "dt-app build",
     "start": "dt-app dev",
-    "test": "jest --config api/jest.config.js --rootDir api",
+    "test": "jest --config api/jest.config.js --rootDir api && jest --config ui/jest.config.js --rootDir ui",
     "typecheck": "tsc --noEmit -p api/tsconfig.json && tsc --noEmit -p ui/tsconfig.json",
     "create:function": "dt-app function create",
     "create:action": "dt-app action create",

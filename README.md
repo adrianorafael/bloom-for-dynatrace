@@ -108,26 +108,31 @@ Every finding has a **stable fingerprint** that survives between scans even when
 
 ## Reading the screens
 
-The interface is in Portuguese when the user's Dynatrace language or regional format is Portuguese, and in English otherwise. It follows the platform theme (light or dark). It is built only from Strato components.
+The interface is in Portuguese when the user's Dynatrace language or regional format is Portuguese, and in English otherwise. It follows the platform theme (light or dark) and is built from Strato components. The only custom drawing is the onion map, because no Strato chart shows nested layers.
 
-**Today** answers *"what should I prioritize, and how much can I trust it?"*, top to bottom:
+**The onion (left, always visible).** Five layers, always in the same order from the outside in: `User Experience` → `Applications` → `Data` → `Network` → `Infrastructure`.
+
+| On the onion | In the list below it | Meaning |
+|---|---|---|
+| Stronger purple | "27% of the penalty" | Bigger share of the open penalty: where it hurts most |
+| Number in a circle (red if critical) | "3 findings", "1 critical" | Open findings in the layer |
+| Hatching and "?" | **Not measured** | No detector in this layer returned data |
+| Dashed outline | "7 of 8 detectors measured" | Partial coverage |
+
+Select a layer on the onion or in the list to peel it. **Whole environment** goes back to the full view.
+
+**Whole environment (right)**
 
 | Block | What it shows |
 |-------|---------------|
-| **Title bar** | When the last scan ran and how many detectors measured. **Run analysis** shows the expected Grail cost in its tooltip. |
-| **Warnings** | Detectors that could not measure, first-run baseline, data older than 24 h, scan failures with a **Try again** action |
-| **Bloom Score** | Gauge (0–100), change since the last analysis, and one bar per pillar. A pillar with no data reads **Not measured**, never 0. |
-| **Since the last scan** | New · Resolved · Persisting · **Not measured**. The last one is why blindness never reads as improvement. |
-| **Priorities** | Every open finding, sorted by score penalty, with search, severity and "New only" filters. Select a row to open the **detail panel**: evidence against the threshold, the DQL that proves the finding (with copy), and a link to the native Dynatrace app. |
-| **Where it hurts** | Each layer's share of the total penalty, with links to the layer page |
-| **Coverage** | Each detector's state: Measured · Partial · No data · Failed |
-| **Scan details** | Collapsed: scan ID, duration, data scanned, persistence and baseline |
+| **Bloom Score** | The score, its change since the last analysis, and a confidence line when detectors did not measure. **Pillars** show how many findings and how much penalty pull each one down, with **show** to filter the list. **Since the last analysis** lists New · Resolved · Persisting · Not re-checked, and each one filters the list. |
+| **Priorities** | Findings filtered by status (with counts), pillar and search. Select a row to open the detail panel: evidence against the threshold, **where it sits in the onion** (layer, detector, pillar, penalty), the DQL that proves it, and a link to the native Dynatrace app. |
 
-**Layer page** (`User Experience` → `Applications` → `Data` → `Network` → `Infrastructure`) lists the layer's detectors with their measurement state and the layer's findings.
+**A layer (right)**: the layer's detectors, grouped as *with findings*, *did not measure* and *measured and found nothing*, plus the layer's findings. Use **← / →** to move to the neighboring layer.
 
-**History** shows the score and its three pillars over time. A scan where a pillar was not measured leaves a **gap** in the line, not a drop. A sortable table holds the exact values.
+**History** shows the score and its pillars over time. A scan where a pillar was not measured leaves a **gap** in the line, not a drop.
 
-> **Not measured is not clean.** "Measured and found nothing" and "did not measure" are opposites. The screens always say which one in words, not only with color or border style.
+> **Not measured is not clean.** A hatched layer means the app does not know. The screens always say so in words, not only with color or pattern.
 
 ---
 
@@ -294,12 +299,11 @@ bloom-for-dynatrace/
 ├── ui/
 │   └── app/
 │       ├── pages/
-│       │   ├── Today.tsx      # Score, changes, priorities, where it hurts, coverage
-│       │   ├── LayerPage.tsx  # One layer: detectors and findings
+│       │   ├── ScopePage.tsx  # Whole environment and each layer (one page, one scope)
 │       │   └── History.tsx    # Score over time (TimeseriesChart) and table
-│       ├── components/        # Strato-based blocks + FindingDetails panel + BloomMark
+│       ├── components/        # OnionMap, LayersCard, ScoreCard, FindingsTable, LayerDetectors, FindingDetails, BloomMark
 │       ├── i18n/              # pt-BR and en catalogs (react-intl)
-│       └── state/             # Scan state shared by pages and the detail panel
+│       └── state/             # Scan state, list filters and pure selectors (with tests)
 ├── docs/
 │   ├── 10-prd.md             # Product requirements
 │   ├── 20-architecture.md    # Architecture and stack decisions
@@ -330,7 +334,7 @@ bloom-for-dynatrace/
 | Symptom | Cause & fix |
 |---------|-------------|
 | `Not saved to Grail` in footer | `storage:events:write` not granted. App state is still used. Grant the permission in your environment's IAM policy if you want Grail archival. |
-| `1 of 14 detectors reported data` | One or more detectors returned `NO_DATA` or `ERROR`. Open **Coverage** on the Today screen to see which detectors had no data or failed. |
+| `1 of 14 detectors reported data` | One or more detectors returned `NO_DATA` or `ERROR`. Open the hatched or dashed layer on the onion: its detector list shows which ones did not measure. |
 | Score jumped after first scan | First scan has no baseline, so delta is `null`. Compare from the second scan onward. |
 | D09 shows no SLOs | No SLOs configured in your environment, or `slo:slos:read` not granted. |
 | D10 shows no mobile data | No RUM mobile data in the window. The detector requires ≥ 30 samples per view. |

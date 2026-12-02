@@ -1,5 +1,7 @@
 # 13 — Especificação de UX
 
+> **Errata (0.6.0, 2026-12-02).** A interface foi reorganizada em torno da cebola de 5 camadas, e a marca virou uma cebola inteira: ver `specs/ui-redesign-v2.md`. A v2 substitui a v1 (`specs/ui-redesign.md`) onde as duas divergem.
+
 > **Errata (0.5.1, 2026-12-02).** A interface foi redesenhada: ver `specs/ui-redesign.md`. Ficam superados neste documento: a regra de "sem header próprio" (o app usa `AppHeader`, que é navegação interna do app, não o chrome da plataforma); a marca de anéis em traço e a regra de colapso abaixo de 16 px (a marca agora é sólida); o roxo como cor de interação (agora é só marca); a contagem animada do score e o stagger das camadas; e a afirmação de "AA verificado" nos tokens de status, que falhava no modo claro e foi corrigida com os tokens Strato.
 
 **Princípio de fronteira (Regra 1.3.6):** o app é **só a área de conteúdo**. Navegação, header de

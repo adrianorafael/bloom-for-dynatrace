@@ -195,22 +195,25 @@ Três casos em que o BLOOM avisa em vez de fingir precisão.
 
 ---
 
-## 8. Lendo as telas (a partir da 0.5.1)
+## 8. Lendo as telas (a partir da 0.6.0)
 
-**Hoje** responde "o que priorizar e quanto confiar", de cima para baixo:
+**A cebola** (à esquerda, sempre visível) mostra as 5 camadas na ordem fixa, de fora para dentro.
 
-| Bloco | O que mostra |
-|---|---|
-| **Avisos** | Detectores que não mediram, linha de base, dados com mais de 24 h, análise que falhou |
-| **Bloom Score** | Gauge 0–100, variação desde a última análise e uma barra por pilar. Pilar sem dados aparece como **Sem medição**, nunca 0 |
-| **Desde o último scan** | Novos · Resolvidos · Persistentes · **Sem medição** |
-| **Prioridades** | Achados abertos ordenados pela penalidade. Selecionar um achado abre o painel com a evidência, a DQL e o link para o app nativo |
-| **Onde dói** | Participação de cada camada na penalidade **total**, com link para a tela da camada |
-| **Cobertura** | Estado de cada detector: Mediu · Parcial · Sem dados · Falhou |
+| Na cebola | Na lista abaixo dela | Significado |
+|---|---|---|
+| Roxo mais forte | "27% da penalidade" | Maior participação na penalidade aberta: onde dói mais |
+| Número no círculo (vermelho se há crítico) | "3 achados", "1 crítico" | Achados abertos da camada |
+| Hachura e "?" | **Sem medição** | Nenhum detector da camada devolveu dados |
+| Contorno tracejado | "7 de 8 detectores mediram" | Cobertura parcial |
 
-A **tela da camada** lista os detectores da camada (`D08 · Eventos de sistema`), cada um com seu estado de medição, e os achados da camada.
+Selecione uma camada na cebola ou na lista para descascá-la. **Ambiente inteiro** volta à visão geral.
 
-**"Sem medição" e "mediu e não achou nada" são coisas opostas.** A interface sempre diz qual das duas em texto, não só por cor ou borda.
+**Vocabulário:**
+- Achado `UNKNOWN` → **Não reavaliado**: estava aberto e o detector não mediu agora. Não conta como resolvido.
+- Detector que não rodou → **Não mediu**, com o motivo: sem dados, falhou ou parcial.
+- **Sem medição** vale só para camada e pilar.
+
+**Hachurado nunca é "limpo".** "Mediu e não achou nada" e "não mediu" são coisas opostas.
 
 ---
 
