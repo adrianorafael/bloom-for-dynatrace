@@ -8,13 +8,14 @@
  */
 
 import { Button } from '@dynatrace/strato-components/buttons';
+import { useContainerSize } from '@dynatrace/strato-components/core';
 import { EmptyState } from '@dynatrace/strato-components/content';
 import { SearchInput, ToggleButtonGroup } from '@dynatrace/strato-components/forms';
 import { Flex, Surface } from '@dynatrace/strato-components/layouts';
 import { DataTable, type DataTableColumnDef } from '@dynatrace/strato-components/tables';
 import { Heading, Text } from '@dynatrace/strato-components/typography';
 import Colors from '@dynatrace/strato-design-tokens/colors';
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { useAge, useT } from '../i18n/I18n';
 import type { MessageId } from '../i18n/messages';
 import { DEFAULT_FILTERS, useScan } from '../state/ScanContext';
@@ -51,6 +52,12 @@ export const FindingsTable = ({ rows, catalog, layer, emptyMessage, resolvedTota
   const isEnv = layer === null;
   const pillar = isEnv ? filters.pillar : 'all';
   const panelOpen = selected !== null;
+  // As colunas respondem à largura REAL do cartão (painel aberto, 1024 px…),
+  // não à da janela: abaixo do limite elas cedem lugar à coluna Achado.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const { width } = useContainerSize(boxRef);
+  const roomy = width === 0 || width >= 760;
+  const wide = width === 0 || width >= 700;
   const zeroPenalty = filters.status === 'resolved' || filters.status === 'unknown';
 
   const counts = useMemo(() => statusCounts(rows), [rows]);
@@ -110,7 +117,7 @@ export const FindingsTable = ({ rows, catalog, layer, emptyMessage, resolvedTota
         header: t('col.layer'),
         accessor: (r) => t(`layer.${r.layer}`),
         width: '1fr',
-        show: isEnv && !panelOpen,
+        show: isEnv && !panelOpen && roomy,
       },
       {
         id: 'pillar',
@@ -120,14 +127,14 @@ export const FindingsTable = ({ rows, catalog, layer, emptyMessage, resolvedTota
           return p ? t(`pillar.${p}`) : '—';
         },
         width: '1fr',
-        show: isEnv && !panelOpen,
+        show: isEnv && !panelOpen && roomy,
       },
       {
         id: 'detector',
         header: t('col.detector'),
         accessor: (r) => `${r.detectorId} · ${detectorTitle(r.detectorId)}`,
         width: '1.5fr',
-        show: !isEnv && !panelOpen,
+        show: !isEnv && !panelOpen && roomy,
       },
       {
         id: 'status',
@@ -145,7 +152,7 @@ export const FindingsTable = ({ rows, catalog, layer, emptyMessage, resolvedTota
         alignment: 'right',
         cell: ({ rowData }) => <>{rowData.ageHours === undefined ? '—' : age(rowData.ageHours)}</>,
         // Com o painel aberto a idade está no próprio painel; a coluna Achado precisa do espaço.
-        show: !panelOpen,
+        show: !panelOpen && wide,
       },
       {
         id: 'penalty',
@@ -164,12 +171,12 @@ export const FindingsTable = ({ rows, catalog, layer, emptyMessage, resolvedTota
       return def as DataTableColumnDef<FindingRow>;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, age, isEnv, panelOpen, zeroPenalty, catalog]);
+  }, [t, age, isEnv, panelOpen, zeroPenalty, catalog, roomy, wide]);
 
   const resolvedVisible = rows.filter((f) => f.status === 'RESOLVED').length;
 
   return (
-    <Surface elevation="flat" style={{ padding: 16 }}>
+    <Surface elevation="flat" style={{ padding: 16 }} ref={boxRef}>
       <Flex justifyContent="space-between" alignItems="baseline" gap={12} flexWrap="wrap">
         <div id={PRIORITIES_HEADING_ID} tabIndex={-1} style={{ outlineOffset: 4 }}>
           <Heading level={2} style={{ margin: 0, fontSize: 16 }}>

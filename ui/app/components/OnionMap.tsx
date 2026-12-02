@@ -52,8 +52,10 @@ export const OnionMap = ({ layers, selected, hovered, onHover, onSelect, size = 
     if (l.share <= 0) return Colors.Background.Container.Neutral.Emphasized;
     return brand;
   };
-  const opacityOf = (l: LayerView) =>
+  const baseOpacity = (l: LayerView) =>
     l.state === 'blind' || l.share <= 0 ? 1 : 0.16 + 0.84 * (maxShare > 0 ? l.share / maxShare : 0);
+  // Foco + contexto: com uma camada selecionada, as outras recuam.
+  const opacityOf = (l: LayerView) => (selected && l.layer !== selected ? baseOpacity(l) * 0.4 : baseOpacity(l));
 
   return (
     <svg
@@ -96,16 +98,20 @@ export const OnionMap = ({ layers, selected, hovered, onHover, onSelect, size = 
         {/* Contorno de hover/seleção por cima de tudo (o traço não fica sob a casca vizinha). */}
         {layers.map((l, i) =>
           l.layer === selected || l.layer === hovered ? (
-            <path
-              key={`hl-${l.layer}`}
-              d={LAYER_REGIONS[i]}
-              fillRule="evenodd"
-              fill="none"
-              stroke={Colors.Border.Primary.Accent}
-              strokeWidth={l.layer === selected ? 3 : 2}
-              vectorEffect="non-scaling-stroke"
-              pointerEvents="none"
-            />
+            <g key={`hl-${l.layer}`} pointerEvents="none">
+              {/* Halo na cor da superfície: separa o contorno do roxo vizinho. */}
+              {l.layer === selected && (
+                <path d={LAYER_REGIONS[i]} fillRule="evenodd" fill="none" stroke={Colors.Background.Surface.Default} strokeWidth={7} vectorEffect="non-scaling-stroke" />
+              )}
+              <path
+                d={LAYER_REGIONS[i]}
+                fillRule="evenodd"
+                fill="none"
+                stroke={Colors.Border.Primary.Accent}
+                strokeWidth={l.layer === selected ? 3 : 2}
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
           ) : null,
         )}
         {/* Contorno externo sempre nítido. */}

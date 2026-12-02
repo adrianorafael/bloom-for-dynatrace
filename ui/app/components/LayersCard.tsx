@@ -24,6 +24,60 @@ interface Props {
   totalOpen: number;
 }
 
+/** Linha de escopo — fora do componente para não remontar (e perder foco) a cada hover. */
+const Row = ({
+  to,
+  current,
+  layer,
+  swatch,
+  label,
+  detail,
+  right,
+  hovered,
+  setHovered,
+}: {
+  to: string;
+  current: boolean;
+  layer: LayerName | null;
+  swatch: React.ReactNode;
+  label: string;
+  detail?: React.ReactNode;
+  right: React.ReactNode;
+  hovered: LayerName | null;
+  setHovered: (l: LayerName | null) => void;
+}) => (
+  <Surface
+    elevation="flat"
+    selected={current}
+    style={{
+      padding: '8px 10px',
+      minHeight: 40,
+      boxSizing: 'border-box',
+      outline: layer && hovered === layer && !current ? `2px solid ${Colors.Border.Primary.Accent}` : undefined,
+    }}
+    onMouseEnter={() => setHovered(layer)}
+    onMouseLeave={() => setHovered(null)}
+  >
+    <Flex justifyContent="space-between" alignItems="flex-start" gap={8}>
+      <Flex gap={8} alignItems="flex-start" style={{ minWidth: 0 }}>
+        <span aria-hidden="true" style={{ marginTop: 3, flexShrink: 0 }}>
+          {swatch}
+        </span>
+        <Flex flexDirection="column" gap={2} style={{ minWidth: 0 }}>
+          <Link as={RouterLink} to={to} aria-current={current ? 'page' : undefined} style={{ fontWeight: current ? 600 : 500 }}>
+            {label}
+          </Link>
+          {detail}
+        </Flex>
+      </Flex>
+      <Flex flexDirection="column" alignItems="flex-end" gap={2} style={{ flexShrink: 0 }}>
+        {right}
+      </Flex>
+    </Flex>
+  </Surface>
+);
+
+
 export const LayersCard = ({ layers, selected, totalOpen }: Props) => {
   const { t } = useT();
   const brand = useBrandColor();
@@ -40,54 +94,6 @@ export const LayersCard = ({ layers, selected, totalOpen }: Props) => {
           findings: t('layers.findings', { n: l.count }),
           share: Math.round(l.share * 100),
         });
-
-  const Row = ({
-    to,
-    current,
-    layer,
-    swatch,
-    label,
-    detail,
-    right,
-  }: {
-    to: string;
-    current: boolean;
-    layer: LayerName | null;
-    swatch: React.ReactNode;
-    label: string;
-    detail?: React.ReactNode;
-    right: React.ReactNode;
-  }) => (
-    <Surface
-      elevation="flat"
-      selected={current}
-      style={{
-        padding: '8px 10px',
-        minHeight: 40,
-        boxSizing: 'border-box',
-        outline: layer && hovered === layer && !current ? `2px solid ${Colors.Border.Primary.Accent}` : undefined,
-      }}
-      onMouseEnter={() => setHovered(layer)}
-      onMouseLeave={() => setHovered(null)}
-    >
-      <Flex justifyContent="space-between" alignItems="flex-start" gap={8}>
-        <Flex gap={8} alignItems="flex-start" style={{ minWidth: 0 }}>
-          <span aria-hidden="true" style={{ marginTop: 3, flexShrink: 0 }}>
-            {swatch}
-          </span>
-          <Flex flexDirection="column" gap={2} style={{ minWidth: 0 }}>
-            <Link as={RouterLink} to={to} aria-current={current ? 'page' : undefined} style={{ fontWeight: current ? 600 : 500 }}>
-              {label}
-            </Link>
-            {detail}
-          </Flex>
-        </Flex>
-        <Flex flexDirection="column" alignItems="flex-end" gap={2} style={{ flexShrink: 0 }}>
-          {right}
-        </Flex>
-      </Flex>
-    </Surface>
-  );
 
   const swatch = (l: LayerView) => (
     <svg width={12} height={12}>
@@ -128,6 +134,8 @@ export const LayersCard = ({ layers, selected, totalOpen }: Props) => {
               </svg>
             }
             label={t('layers.all')}
+            hovered={hovered}
+            setHovered={setHovered}
             right={<Text textStyle="small">{t('layers.findings', { n: totalOpen })}</Text>}
           />
           {layers.map((l) => (
@@ -138,6 +146,8 @@ export const LayersCard = ({ layers, selected, totalOpen }: Props) => {
               layer={l.layer}
               swatch={swatch(l)}
               label={`${l.position} ${t(`layer.${l.layer}`)}`}
+              hovered={hovered}
+              setHovered={setHovered}
               detail={
                 l.state === 'partial' ? (
                   <Flex gap={4} alignItems="center">

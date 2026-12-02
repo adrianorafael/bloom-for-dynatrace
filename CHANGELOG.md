@@ -9,6 +9,13 @@ the person running the app.
 The version here must match `app.config.json` → `app.version`, which is the single source
 of truth.
 
+## [0.6.1] - 2026-12-02
+
+### Fixed
+- The selected layer now stands out on the onion: it gets a halo outline, and the other layers fade back.
+- The findings table drops its secondary columns (Layer, Pillar, then Open for) when the card is narrow, such as on a 1024 px screen or with the detail panel open, so the Finding column stays readable.
+- The scope list rows no longer re-mount on hover, which could drop keyboard focus.
+
 ## [0.6.0] - 2026-12-02
 
 ### Added

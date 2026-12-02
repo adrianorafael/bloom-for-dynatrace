@@ -1,6 +1,6 @@
 {
   "name": "bloom",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "BLOOM — Continuous Optimization for Dynatrace",
   "scripts": {
     "build": "dt-app build",
